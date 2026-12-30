@@ -25,24 +25,10 @@ body:not(.connected)>header,body:not(.connected)>main,body.connected>#gate{displ
 <button id="loginGo" class="primary" disabled>Se connecter</button>
 <p role="alert" id="authError"></p><small>Accès réservé · Les données locales ne sont importées que sur demande.</small>
 </form></section>
-<header><strong><i>◈</i> Events - DRI EST</strong><nav id=tabs></nav><button id=cloudState onclick="syncCloud()" title="Actualiser maintenant" aria-live=polite></button><button id=resolveCloud hidden onclick="resolveConflict()">Résoudre</button><button hidden id=recoverBtn onclick="recoverBrowser()">Importer les anciennes données locales</button><button onclick="leaveCloud()">Déconnexion</button><button class=right onclick="syncDialog.showModal()">Données · Microsoft 365</button><button onclick="backup()">↓ Sauvegarder</button></header>
+<header><strong><i>◈</i> Events - DRI EST</strong><nav id=tabs></nav><button id=cloudState onclick="syncCloud()" title="Actualiser maintenant" aria-live=polite></button><button id=resolveCloud hidden onclick="resolveConflict()">Résoudre</button><button hidden id=recoverBtn onclick="recoverBrowser()">Importer les anciennes données locales</button><button onclick="leaveCloud()">Déconnexion</button><button onclick="backup()">↓ Sauvegarder</button></header>
 <div class="removeZone floatingZone" ondragover="event.preventDefault()" ondrop="event.preventDefault();hideColumn(dragCol)">Déposer ici pour retirer la colonne</div><main><div class=row><h1 id=pageName>Suivi des opportunités</h1><button id=newRecord class="primary right" onclick="view===5?stockEdit():edit()">＋ Nouvelle opportunité</button></div><div class=cards id=stats></div><section class=panel><div class=row><h2 id=title></h2><button id=bothBtn onclick="exportBoth()" title="Toutes les lignes des deux onglets, hors archives">↓ Excel · Événements + Avant-vente</button><button id=xBtn onclick="chooseExport()">↓ Exporter Excel</button><button id=columnBtn onclick="showColumns()">⇄ Colonnes</button><input class=right id=q type=search placeholder="Rechercher un dossier…" oninput="render()"><select id=filter onchange="metric=-1;render()"></select></div><div id=yearTabs></div><div id=notice role=status style="color:#00725c;padding-left:12px"></div><div class=scroll id=results></div></section>
 <div class=row><small>Enregistrement local dans ce navigateur</small><button id=clearDemo onclick="clearExamples()">Retirer les exemples</button><button class=right onclick="file.click()">Restaurer une sauvegarde</button><input hidden type=file id=file accept=".json"></div></main>
-<dialog id="syncDialog"><div class=row><h2>Données et synchronisation</h2><button class=right onclick="syncDialog.close()">Fermer ×</button></div>
-<p>Les modifications restent dans ce navigateur jusqu’à un transfert manuel. Avant de changer d’appareil, enregistre ta version. Sur le suivant, charge-la avant toute modification.</p>
-<p><strong id=syncStatus role=status style="font-size:14px;color:#116556">Stockage local actif</strong></p>
-<fieldset id=syncActions style="border:0;padding:0">
-<h3>Fichier OneDrive Entreprise ou SharePoint</h3>
-<p>Choisis un dossier synchronisé par OneDrive sur ton appareil. Attends la fin de la synchronisation et évite les modifications simultanées. Le fichier JSON est en clair.</p>
-<div class=row id=fileControls><button onclick="runTransfer(openLinked)">Ouvrir un fichier</button><button class=primary onclick="runTransfer(writeLinked)">Enregistrer dans le fichier</button><button onclick="linkedFile=null;baseline=null;syncNote('Fichier dissocié.')">Dissocier</button></div>
-<div class=row><button onclick="backup()">Télécharger une sauvegarde</button><button onclick="syncDialog.close();file.click()">Restaurer un fichier JSON</button></div>
-<details><summary style="cursor:pointer;font-weight:bold;padding:14px 0">Connexion directe à Microsoft 365 · Configuration DSI</summary>
-<p>Sur un hébergement HTTPS approuvé, déclarer l’URL exacte comme redirection SPA dans Microsoft Entra ID. Limiter l’application à ton compte et accorder le droit délégué Lists.SelectedOperations.Selected avec écriture sur la seule liste dédiée. Restreindre aussi les droits de la liste.</p>
-<p>Créer une ligne avec une colonne de texte brut multiligne nommée EventsJSON, sans ajout automatique. Une sauvegarde complète par ligne, limite de 60 000 caractères. Charger la ligne avant le premier envoi. Aucun mot de passe ni secret à saisir ici.</p>
-<form id=msForm class=grid onsubmit="return false"><label>Annuaire (Tenant ID)<input name=tenant></label><label>Application (Client ID)<input name=client></label><label class=full>Identifiant Graph du site<input name=site placeholder="entreprise.sharepoint.com,GUID,GUID"></label><label>Liste (GUID)<input name=list></label><label>N° de ligne<input name=item value="1"></label></form>
-<div class=row><button onclick="runTransfer(()=>graphTransfer(false))">Se connecter et charger</button><button class=primary onclick="runTransfer(()=>graphTransfer(true))">Envoyer à SharePoint</button><button onclick="msClient=null;msKey=null;remoteTag=null;syncNote('Connexion locale fermée. Les dossiers restent dans le navigateur.')">Oublier la session</button></div></details>
-</fieldset></dialog>
-<dialog id=columnDialog><div class=row><h2>Ordre des colonnes</h2><button class=right onclick="columnDialog.close()">Fermer ×</button></div><div id=columnList></div><footer><button onclick="layoutChange(indices(view))">Ordre initial</button><button class="primary right" onclick="columnDialog.close()">Terminer</button></footer></dialog>
+<dialog id=columnDialog><div class=row><h2>Ordre des colonnes</h2><button class=right onclick="columnDialog.close()">Fermer ×</button></div><div id=columnList></div><footer><button onclick="layoutChange(defaultColumns(view))">Ordre initial</button><button class="primary right" onclick="columnDialog.close()">Terminer</button></footer></dialog>
 <dialog id=stockModal><form id=stockForm><div class=row><h2>Fiche matériel</h2><button type=button class=right onclick="stockModal.close()">Fermer ×</button></div><div class=grid id=stockFields></div><footer><button id=stockDelete class=bad type=button onclick="if(confirm('Supprimer cet équipement ?'))stockSave(inventory.filter((x,i)=>i!==stockIndex))">Supprimer</button><button class="primary right">Enregistrer</button></footer></form></dialog>
 <dialog id=modal><form id=editor><div class=row><h2 id=heading></h2><button class=right type=button onclick="modal.close()">Fermer ×</button></div><nav id=sheetNav class=row><button type=button onclick="sheetTab(0)">Événement</button><button type=button onclick="sheetTab(1)">Planning</button><button type=button onclick="sheetTab(2)">Devis</button></nav><div class=grid id=fields></div><div class=grid id=scheduleFields hidden></div><div id=quoteFields hidden></div><footer><button type=button class=bad id=removeBtn onclick="removeItem()">Supprimer</button><button type=button class=right onclick="modal.close()">Annuler</button><button class=primary>Enregistrer</button></footer></form></dialog>
 <style>/* required styles */
@@ -951,7 +937,7 @@ if(queue.length&&token===runMap)draw(false)})()
 .caPair,#choices{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
 #choices label{display:flex;align-items:center;gap:8px}
 #choices input{width:auto;accent-color:#e66a00}
-.breakdowns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px;margin-top:22px}
+.productsChart{margin-top:20px;padding:18px;border:1px solid #dfe6ef;border-radius:14px;background:white}.productsChart .row{padding:0 0 8px}.productsChart h3{margin:0}.productRow{display:grid;grid-template-columns:minmax(90px,28%) 1fr 50px;gap:14px;align-items:center;margin-top:16px;overflow-wrap:anywhere}.productRow b{text-align:right}.breakdowns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px;margin-top:22px}
 .breakdowns article{padding:20px;border:1px solid #dfe6ef;border-radius:14px;background:white}
 .breakdowns h3{margin:0 0 6px}
 .barRow{display:grid;grid-template-columns:75px 1fr 85px;align-items:center;gap:10px;font-size:13px;margin-top:19px}
@@ -971,6 +957,31 @@ if(queue.length&&token===runMap)draw(false)})()
 <div id=choices class=grid onchange="countFields()"></div><footer><button class="primary right" id=xSave onclick="downloadExcel()">Télécharger</button></footer></dialog>
 <script>
 let exportRows=[]
+let productArea=''
+function productCounts(events,region){
+ const counts=new Map()
+ for(const p of events){
+  if(region&&area(p)!==region)continue
+  for(const entry of (p.products||'').split(',')){
+   const label=entry.trim().replace(/\s+/g,' ')
+   if(!label)continue
+   const key=label.toLocaleLowerCase('fr-FR')
+   if(!counts.has(key))counts.set(key,{label,count:0})
+   counts.get(key).count++
+  }
+ }
+ return [...counts.values()].sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label,'fr'))
+}
+function productChart(events){
+ const rows=productCounts(events,productArea)
+ const total=rows.reduce((s,r)=>s+r.count,0)
+ const month=installationMonths.get(monthKeyForYear(eventYear,false))
+ const period=eventYear==='Sans date'?'Sans date d’installation':month?new Date(+eventYear,+month-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):eventYear
+ return `<section class="productsChart"><div class="row"><h3>Produits commandés · ${total}</h3>
+ <label class="right">Région <select onchange="productArea=this.value;indicators()"><option value="">Toutes les régions</option>${regions.map(r=>`<option value="${esc(r)}" ${r===productArea?'selected':''}>${esc(r)}</option>`).join('')}</select></label></div>
+ <small>${esc(period)} · Chaque produit séparé par une virgule compte pour une unité.</small>
+ ${rows.map(r=>`<div class="productRow"><span>${esc(r.label)}</span><div class="track"><span style="background:#e76a09;width:${100*r.count/rows[0].count}%"></span></div><b>${r.count}</b></div>`).join('')||'<p>Aucun produit renseigné pour cette sélection.</p>'}</section>`
+}
 function indicators(){
  const events=[]
  const groups=regions.map(()=>[0,0,0])
@@ -986,7 +997,7 @@ function indicators(){
  results.innerHTML=`<div id="report"><p>Onglet Événements uniquement · Hors avant-vente, archives et exemples.</p>
  <table><thead><tr><th>Région</th><th>CA HT vendu</th><th>CA HT partenariat</th><th>Total HT</th><th>Opportunités en cours</th></tr></thead>
  <tbody>${groups.map((r,i)=>line(regions[i],r)).join('')}</tbody><tfoot>${line('Toutes régions',total)}</tfoot></table>
- <div class="breakdowns">${breakdown(events,'plan','Présence Plan')}${breakdown(events,'sav','Routeur Stock SAV')}</div></div>`
+ ${productChart(events)}<div class="breakdowns">${breakdown(events,'plan','Présence Plan')}${breakdown(events,'sav','Routeur Stock SAV')}</div></div>`
 }
 function chooseExport(){
  if(!choices.children.length){
@@ -1157,7 +1168,9 @@ const families=['MX64 – Firewall','MR72 – Outdoor','MR74 – Outdoor','MR42 
 const states=['Disponible','Réservé','En service','SAV','HS','Introuvable'],stateColors=['#008861','#3767bc','#b86109','#8056b1','#c6324c','#626776']
 let inventory=[],stockIndex=-1,stockFilter='',dragCol=null
 const colLabels={0:['Opportunités','Produit','Installation','Technicien(s)','Date installation','Période EVENTS','Date dépose','Routeurs','Dépose','ND / N° presta','Lieu'],5:stockHeads,6:['Opportunités','Période de l’événement','Produit','Lieu','Statut']}
+colLabels[0].push('Département','Période EVENTS – Début','Période EVENTS – Fin')
 colLabels[4]=colLabels[0].slice()
+function defaultColumns(v){return ['0','4'].includes(String(v))?[0,11,1,4,12,13,6,9,10]:indices(v)}
 colLabels[7]=['Événements','NDI','Période de l’événement','CdP présent','JA Installation','JA Permanence','JA Dépose','Total JA','Date de saisie','Régularisation','N° affaire','Entité','Nom CdP Pôle Events','Commentaire']
 function indices(v){return colLabels[v].map((_,i)=>i)}
 function validOrder(a,v){return Array.isArray(a)&&a.length>0&&new Set(a).size===a.length&&a.every(n=>indices(v).includes(n))}
@@ -1166,7 +1179,8 @@ let values={}
 for(let v of Object.keys(colLabels)){
 let a=stored?.[v]
 if(v==='6'&&!stored?.[7]&&Array.isArray(a)&&a.length===4&&!a.includes(4))a=[...a,4]
-values[v]=validOrder(a,v)?a.slice():indices(v)
+const oldDefault=['0','4'].includes(v)&&Array.isArray(a)&&a.length===11&&a.every((n,i)=>n===i)
+values[v]=validOrder(a,v)&&!oldDefault?a.slice():defaultColumns(v)
 }
 return values
 }
@@ -1248,6 +1262,7 @@ function checkStock(a){return Array.isArray(a)&&a.every(x=>x&&states.includes(x.
 function board(items){
 boardDate=parisDate.format(new Date())
 let commercial=view===3,heads=commercial?['Produits','CA HT vendu','CA partenariat','Fourniture plan','Suivi commande','JA','Commentaires']:['Produit','Installation','Technicien(s)','Date installation','Période EVENTS','Date dépose','Routeurs','Dépose','ND / N° presta','Lieu']
+if(!commercial)heads=colLabels[0].slice(1)
 let pos=results.scrollLeft
 results.innerHTML=regions.map((r,j)=>{
 let list=items.filter(([p])=>area(p)===r).sort(([a],[b])=>(a.install||'z').localeCompare(b.install||'z'))
@@ -1259,9 +1274,10 @@ if(ok)done++
 let cell=k=>pick(p,k,i),period=(a,b)=>'<span style="background:'+inks[j]+'">'+(a?fmt(a):'…')+' – '+(b?fmt(b):'…')+'</span>'
 let product=(p.products||'').split(',').filter(Boolean).map(x=>'<em>'+esc(x)+'</em>').join(' ')||'—'
 let cols=commercial?[product,money(p.sold),money(p.partner),cell('plan'),cell('order'),esc(p.ja),esc(p.notes)]:[product,cell('status'),esc(p.tech),fmt(p.install),period(p.start,p.end),fmt(p.drop),cell('router'),cell('removal'),esc(p.nd),esc([p.address,p.city].filter(Boolean).join(', '))]
+if(!commercial)cols.push(esc(dept(p)||'—'),fmt(p.start),fmt(p.end))
 return '<tr class="'+(view===0?periodClass(p,boardDate):ok?'done':'')+'" onclick="edit('+i+')">'+tableCells(['<button>'+esc(p.name)+(p.demo?' · Exemple':'')+'</button>',...cols])+'</tr>'
 }).join('')
-let totals=commercial?['',money(sum('sold')),money(sum('partner')),'','',sum('ja').toLocaleString('fr-FR'),'']:['',done+' réalisées',...Array(8).fill('')]
+let totals=commercial?['',money(sum('sold')),money(sum('partner')),'','',sum('ja').toLocaleString('fr-FR'),'']:['',done+' réalisées',...Array(11).fill('')]
 return '<section class=group style="--ink:'+inks[j]+'"><div class=bar><button onclick="folded.has('+j+')?folded.delete('+j+'):folded.add('+j+');render()">'+(folded.has(j)?'›':'⌄')+' '+r+'</button> '+list.length+' opportunité'+(list.length===1?'':'s')+(view===4?'':' <button onclick="edit(-1,'+j+')">＋ Ajouter</button>')+'</div>'+(folded.has(j)?'':'<table><thead><tr>'+tableCells(['Opportunités',...heads],true)+'</tr></thead><tbody>'+body+'</tbody><tfoot><tr>'+tableCells(['Synthèse',...totals])+'</tr></tfoot></table>')+'</section>'
 }).join('')||'<div class=row>Aucune opportunité trouvée.</div>'
 results.scrollLeft=pos
@@ -1531,87 +1547,6 @@ function clearExamples(){if(confirm('Retirer les exemples non modifiés ?'))save
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({dossiers:data,stock:inventory,colonnes:layouts})],{type:'application/json'}));a.download='Events-DRI-EST-'+day(0)+'.json';a.click()}
 function importBackup(payload){let a=payload.dossiers??payload;if(payload.dossiers&&(!checkStock(payload.stock)||![0,5].every(v=>validOrder(payload.colonnes?.[v],v))))throw Error();if(!Array.isArray(a)||a.some(p=>p.thread&&!validThread(p.thread)||p.quotes&&!validQuotes(p.quotes)||p.request&&!/^\d{4}-\d\d-\d\d$/.test(p.request)||p.products&&typeof p.products!=='string')||!a.every(p=>typeof p?.name==='string'&&Number.isInteger(p.phase)&&phases[p.phase]&&Array.isArray(p.checks)&&dates.every(k=>!p[k]||typeof p[k]==='string'&&/^\d{4}-\d\d-\d\d$/.test(p[k]))&&Object.values(p).every(v=>['string','number','boolean'].includes(typeof v)||v===p.checks&&v.every(x=>typeof x==='boolean'))))throw Error();if(confirm('Cette opération remplacera aussi les données Supabase. Remplacer les dossiers actuels par les '+a.length+' dossiers de cette sauvegarde ?'+(payload.dossiers?' Le stock sera remplacé par '+payload.stock.length+' équipements.':''))){if(payload.dossiers){layouts=readColumns(payload.colonnes);cloudChanged();stockSave(payload.stock)}save(a);if(data!==a||payload.dossiers&&inventory!==payload.stock)throw Error('Échec de stockage local.');return true}return false}
 file.onchange=async()=>{try{importBackup(JSON.parse(await file.files[0].text()))}catch{alert('Sauvegarde invalide ou espace local insuffisant.')}file.value=''}
-let linkedFile,baseline,msClient,msKey,remoteTag,remoteKey
-const syncNote=t=>{syncStatus.textContent=t}
-const snapshot=()=>JSON.stringify({dossiers:data,stock:inventory,colonnes:layouts})
-async function runTransfer(job){
- if(syncActions.disabled)return
- syncActions.disabled=true
- try{await job()}catch(e){syncNote(e.name==='AbortError'?'Opération annulée.':e.message||'Transfert impossible.')}finally{syncActions.disabled=false}
-}
-function acceptBackup(raw){
- const payload=JSON.parse(raw)
- if(!payload?.dossiers)throw Error('Sauvegarde complète attendue.')
- return importBackup(payload)
-}
-async function openLinked(){
- const [handle]=await showOpenFilePicker({types:[{description:'Sauvegarde Events',accept:{'application/json':['.json']}}]})
- const raw=await (await handle.getFile()).text()
- if(acceptBackup(raw)){linkedFile=handle;baseline=raw;syncNote('Chargé • '+handle.name)}
-}
-async function writeLinked(){
- const fresh=!linkedFile
- const handle=linkedFile||await showSaveFilePicker({suggestedName:'Events-DRI-EST.json',types:[{description:'JSON',accept:{'application/json':['.json']}}]})
- const file=await handle.getFile()
- if(fresh&&file.size)throw Error('Choisis un nouveau nom ou ouvre le fichier existant avant de le mettre à jour.')
- if(!fresh&&await file.text()!==baseline)throw Error('Le fichier a changé. Sauvegarde ta copie locale puis rouvre le fichier.')
- if(!confirm('Écrire les dossiers et le stock dans '+handle.name+' ?'))return
- const raw=snapshot(),stream=await handle.createWritable()
- await stream.write(raw);await stream.close();linkedFile=handle;baseline=raw;syncNote('Fichier enregistré • '+handle.name+' • Vérifie la fin de la synchronisation OneDrive.')
-}
-function graphSettings(){
- const cfg=Object.fromEntries(new FormData(msForm))
- for(const k of Object.keys(cfg))cfg[k]=cfg[k].trim()
- const guid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
- if(!['tenant','client','list'].every(k=>guid.test(cfg[k]))||!/^\d+$/.test(cfg.item)||!/^[-a-z0-9.,]+$/i.test(cfg.site))throw Error('Vérifie les identifiants Microsoft et le numéro de ligne.')
- localStorage.eventsGraphConfig=JSON.stringify(cfg)
- return cfg
-}
-async function graphTransfer(push){
- if(location.protocol!=='https:')throw Error('La connexion Microsoft exige une page HTTPS enregistrée dans Entra ID.')
- const cfg=graphSettings(),key=JSON.stringify(cfg)
- const scopes=['https://graph.microsoft.com/Lists.SelectedOperations.Selected']
- if(msKey!==key){
-  syncNote('Chargement de Microsoft Authentication Library…')
-  const ms=await import('https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.25.0/+esm')
-  const client=new ms.PublicClientApplication({auth:{clientId:cfg.client,authority:'https://login.microsoftonline.com/'+cfg.tenant,redirectUri:location.origin+location.pathname},cache:{cacheLocation:'memoryStorage'}})
-  await client.initialize();msClient=client;msKey=key
- }
- let auth
- const account=msClient.getAllAccounts()[0]
- if(account)try{auth=await msClient.acquireTokenSilent({account,scopes})}catch{}
- if(!auth)auth=await msClient.loginPopup({scopes,prompt:'select_account'})
- if(auth.tenantId.toLowerCase()!==cfg.tenant.toLowerCase())throw Error('Organisation Microsoft incorrecte.')
- const id=key+auth.account.homeAccountId
- const url='https://graph.microsoft.com/v1.0/sites/'+encodeURIComponent(cfg.site)+'/lists/'+cfg.list+'/items/'+cfg.item
- const headers={Authorization:'Bearer '+auth.accessToken}
- async function request(path,params={}){
-  const res=await fetch(url+path,{cache:'no-store',...params,headers:{...headers,...params.headers}})
-  if(!res.ok)throw Error(res.status===412?'Modification distante détectée. Sauvegarde ta copie locale avant de recharger.':'Microsoft Graph • erreur '+res.status+' • Vérifie les droits et la configuration.')
-  return res.json()
- }
- const current=await request('?$expand=fields')
- const raw=current.fields.EventsJSON||''
- if(!current.eTag)throw Error('Version SharePoint indisponible.')
- if(!push){
-  if(raw&&!acceptBackup(raw))return
-  remoteTag=current.eTag;remoteKey=id
-  syncNote(raw?'Données SharePoint chargées.':'Ligne vide. Tu peux maintenant y envoyer tes dossiers.')
-  return
- }
- if(id!==remoteKey||remoteTag!==current.eTag)throw Error('Charge la dernière version SharePoint avant de publier. Sauvegarde d’abord tes modifications locales.')
- const body=snapshot()
- if(body.length>60000)throw Error('Sauvegarde supérieure à 60 000 caractères. Utilise le mode fichier.')
- if(!confirm('Envoyer la totalité des dossiers et du stock vers la ligne SharePoint sélectionnée ?'))return
- await request('/fields',{method:'PATCH',headers:{'Content-Type':'application/json','If-Match':remoteTag},body:JSON.stringify({EventsJSON:body})})
- remoteTag=null
- const updated=await request('?$expand=fields')
- if(updated.fields.EventsJSON!==body)throw Error('Écriture non confirmée. Vérifie la ligne SharePoint.')
- remoteTag=updated.eTag;syncNote('Enregistrement SharePoint vérifié.')
-}
-try{for(const [k,v] of Object.entries(JSON.parse(localStorage.eventsGraphConfig||'{}')))if(msForm.elements.namedItem(k))msForm.elements.namedItem(k).value=v}catch{}
-fileControls.hidden=!window.showOpenFilePicker||!window.showSaveFilePicker
-
 const sbRoot='https://tbgxzxavnvgrgahjcgsq.supabase.co'
 const publicKey='sb_publishable_EyRw1Vovyrt8H0uqoxLGQA_CHPkLCW1'
 const rowPath='/rest/v1/parametres?id=eq.events-v1'
