@@ -26,11 +26,11 @@ body:not(.connected)>header,body:not(.connected)>main,body.connected>#gate{displ
 <p role="alert" id="authError"></p><small>Accès réservé · Les données locales ne sont importées que sur demande.</small>
 </form></section>
 <header><strong><i>◈</i> EventBoard</strong><nav id=tabs></nav><button id=cloudState onclick="syncCloud()" title="Actualiser maintenant" aria-live=polite></button><button id=resolveCloud hidden onclick="resolveConflict()">Résoudre</button><button hidden id=recoverBtn onclick="recoverBrowser()">Importer les anciennes données locales</button><button onclick="leaveCloud()">Déconnexion</button><button onclick="backup()">↓ Sauvegarder</button></header>
-<div class="removeZone floatingZone" ondragover="event.preventDefault()" ondrop="event.preventDefault();hideColumn(dragCol)">Déposer ici pour retirer la colonne</div><main><div class=row><h1 id=pageName>Suivi des opportunités</h1><button id=newRecord class="primary right" onclick="view===5?stockEdit():edit()">＋ Nouvelle opportunité</button></div><div class=cards id=stats></div><section class=panel><div class=row><h2 id=title></h2><button id=bothBtn onclick="exportBoth()" title="Toutes les lignes des deux onglets, hors archives">↓ Excel · Événements + Avant-vente</button><button id=xBtn onclick="chooseExport()">↓ Exporter Excel</button><button id=columnBtn onclick="showColumns()">⇄ Colonnes</button><input class=right id=q type=search placeholder="Rechercher un dossier…" oninput="render()"><select id=filter onchange="metric=-1;render()"></select></div><div id=yearTabs></div><div id=notice role=status style="color:#00725c;padding-left:12px"></div><div class=scroll id=results></div></section>
+<div class="removeZone floatingZone" ondragover="event.preventDefault()" ondrop="event.preventDefault();hideColumn(dragCol)">Déposer ici pour retirer la colonne</div><main><div class=row><h1 id=pageName>Suivi des opportunités</h1><button id=pasteRecord hidden onclick="pasteOpportunity()">Coller une opportunité</button><button id=newRecord class="primary right" onclick="view===5?stockEdit():edit()">＋ Nouvelle opportunité</button></div><div class=cards id=stats></div><section class=panel><div class=row><h2 id=title></h2><button id=bothBtn onclick="exportBoth()" title="Toutes les lignes des deux onglets, hors archives">↓ Excel · Événements + Avant-vente</button><button id=xBtn onclick="chooseExport()">↓ Exporter Excel</button><button id=columnBtn onclick="showColumns()">⇄ Colonnes</button><input class=right id=q type=search placeholder="Rechercher un dossier…" oninput="render()"><select id=filter onchange="metric=-1;render()"></select></div><div id=yearTabs></div><div id=notice role=status style="color:#00725c;padding-left:12px"></div><div class=scroll id=results></div></section>
 <div class=row><small>Enregistrement local dans ce navigateur</small><button id=clearDemo onclick="clearExamples()">Retirer les exemples</button><button class=right onclick="file.click()">Restaurer une sauvegarde</button><input hidden type=file id=file accept=".json"></div></main>
 <dialog id=columnDialog><div class=row><h2>Ordre des colonnes</h2><button class=right onclick="columnDialog.close()">Fermer ×</button></div><div id=columnList></div><footer><button onclick="layoutChange(defaultColumns(view))">Ordre initial</button><button class="primary right" onclick="columnDialog.close()">Terminer</button></footer></dialog>
 <dialog id=stockModal><form id=stockForm><div class=row><h2>Fiche matériel</h2><button type=button class=right onclick="stockModal.close()">Fermer ×</button></div><div class=grid id=stockFields></div><footer><button id=stockDelete class=bad type=button onclick="if(confirm('Supprimer cet équipement ?'))stockSave(inventory.filter((x,i)=>i!==stockIndex))">Supprimer</button><button class="primary right">Enregistrer</button></footer></form></dialog>
-<dialog id=modal><form id=editor><div class=row><h2 id=heading></h2><button class=right type=button onclick="modal.close()">Fermer ×</button></div><nav id=sheetNav class=row><button type=button onclick="sheetTab(0)">Événement</button><button type=button onclick="sheetTab(1)">Planning</button><button type=button onclick="sheetTab(2)">Devis</button></nav><div class=grid id=fields></div><div class=grid id=scheduleFields hidden></div><div id=quoteFields hidden></div><footer><button type=button class=bad id=removeBtn onclick="removeItem()">Supprimer</button><button type=button class=right onclick="modal.close()">Annuler</button><button class=primary>Enregistrer</button></footer></form></dialog>
+<dialog id=modal><form id=editor><div class=row><h2 id=heading></h2><button class=right type=button onclick="modal.close()">Fermer ×</button></div><div class=row id=copyControls><button type=button onclick="copyCurrent()">Copier</button><select id=copyTarget aria-label="Destination de la copie"><option value="0">Événements</option><option value="6">Avant-vente</option><option value="4">Archives</option><option value="7">Rémunération JA</option></select><button type=button onclick="pasteOpportunity(data[current],Number(copyTarget.value))">Dupliquer vers cet onglet</button><small id=copyHint>La copie reprend la dernière fiche enregistrée.</small></div><nav id=sheetNav class=row><button type=button onclick="sheetTab(0)">Événement</button><button type=button onclick="sheetTab(1)">Planning</button><button type=button onclick="sheetTab(2)">Devis</button></nav><div class=grid id=fields></div><div class=grid id=scheduleFields hidden></div><div id=quoteFields hidden></div><footer><button type=button class=bad id=removeBtn onclick="removeItem()">Supprimer</button><button type=button class=right onclick="modal.close()">Annuler</button><button class=primary>Enregistrer</button></footer></form></dialog>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -1288,7 +1288,54 @@ function next(p){return dates[[0,1,2,4,5,6][p.phase]]}
 function due(p){return p[next(p)]||''}
 function late(p){return due(p)&&due(p)<day(0)}
 function balance(p,i){return (+p['g'+i]||0)-(+p['r'+i]||0)}
-const defaultOrder=[0,1,2,3,4,5,6,7,8]
+let duplicateTarget=0,copiedRecord=null,duplicateDraft=null,customYears=[],jaSelection='',lastSaved=''
+function displaySaved(){
+ const d=new Date(lastSaved)
+ return 'Synchronisé'+(Number.isFinite(d.getTime())?' · '+d.toLocaleString('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'}):'')
+}
+function addYear(){
+ const year=prompt('Année à ajouter (4 chiffres)',String(Math.max(Number(parisDate.format(new Date()).slice(0,4)),2027,...customYears.map(Number))+1))
+ if(year===null)return
+ if(!/^[1-9]\d{3}$/.test(year.trim()))return alert('Saisis une année sur quatre chiffres.')
+ const y=year.trim()
+ if(!customYears.includes(y)){customYears.push(y);cloudChanged()}
+ selectYear(y)
+}
+function yearButton(){yearTabs.insertAdjacentHTML('beforeend','<button onclick="addYear()">＋ Année</button>')}
+function jaTabs(){
+ const rows=data.filter(tracked)
+ const years=[...new Set(['2026','2027',...customYears,...rows.map(jaYear)])].sort()
+ if(!years.includes(jaSelection))jaSelection=''
+ yearTabs.innerHTML=['',...years].map(y=>'<button class="'+(jaSelection===y?'active':'')+'" data-y="'+esc(y)+'" onclick="selectYear(this.dataset.y)">'+(esc(y)||'Toutes les années')+' ('+rows.filter(p=>!y||jaYear(p)===y).length+')</button>').join('')
+ yearButton()
+}
+function copyCurrent(){
+ copiedRecord=structuredClone(data[current])
+ copyHint.textContent='Copie prête · Ouvre l’onglet souhaité puis clique sur Coller.'
+ pasteRecord.hidden=false
+ pasteRecord.title=copiedRecord.name
+}
+function copyTo(source,target){
+ const p=structuredClone(source)
+ delete p.demo
+ p.name+=' (copie)'
+ if(target===4){p.status='Fait';p.removal='Fait';p.phase=5}
+ if(target===0||target===6){
+  if(archived(p)){p.status=opts.status[0];p.removal=opts.removal[0]}
+  if(target===6){if(p.phase!==0)p.sale=salesStates[0];p.phase=0}
+  else if(!p.phase||p.phase===5){p.phase=1;p.sale=salesStates[3]}
+ }
+ if(target===7)p.jaTracked=true
+ return p
+}
+function pasteOpportunity(source=copiedRecord,target=view){
+ if(!source)return
+ const draft=copyTo(source,target)
+ if(modal.open)modal.close()
+ edit(-1,4,draft);duplicateTarget=target
+}
+
+const defaultOrder=[1,0,6,2,4,5,7,8,3]
 let order=defaultOrder.slice(),sorting=false,dragId=null,monthKey=day(0).slice(0,7),kind='',historyOn=false
 
 function moveTab(i,j){
@@ -1355,7 +1402,8 @@ function selectInstallationMonth(value){
  metric=-1;folded.clear();render()
 }
 function selectYear(y){
- if(view===4)yearChoice=y
+ if(view===7)jaSelection=y
+ else if(view===4)yearChoice=y
  else eventYear=y
  metric=-1;folded.clear();render()
 }
@@ -1363,7 +1411,7 @@ function yearNav(){
  const archive=view===4
  const rows=data.filter(p=>archive?archived(p):p.phase!==0&&!archived(p)&&(view!==8||!p.demo))
  const now=parisDate.format(new Date()).slice(0,4)
- const years=[...new Set(['2026','2027',now,...rows.map(archiveYear)])].sort()
+ const years=[...new Set(['2026','2027',now,...customYears,...rows.map(archiveYear)])].sort()
  if(!archive&&eventYear&&!years.includes(eventYear))years.push(eventYear)
  let selected=archive?yearChoice:eventYear
  if(!years.includes(selected)){
@@ -1500,7 +1548,9 @@ q.placeholder=view===5?'Rechercher un équipement…':'Rechercher un dossier…'
 
 boardDate=parisDate.format(new Date())
 yearTabs.innerHTML=''
-if(view===4||view===0||view===8)yearNav()
+if(view===4||view===0||view===8){yearNav();yearButton()}
+if(view===7)jaTabs()
+pasteRecord.hidden=!copiedRecord||![0,4,6,7].includes(view)
 
 runMap++;if(atlas){atlas.remove();atlas=null}
 stats.style.display=view!==0?'none':''
@@ -1513,7 +1563,7 @@ if(view===5)return stockTable()
 let rows=[],items=[]
 data.forEach((p,i)=>{
 if(view===0&&!inEventYear(p))return
-if(view===7&&!tracked(p))return
+if(view===7&&(!tracked(p)||jaSelection&&jaYear(p)!==jaSelection))return
 if((view===0||view===1)&&p.phase===0)return
 if(p.phase===0&&saleIndex(p)===4&&view!==7&&view!==6&&view!==4&&!archived(p))return
 if(view!==7&&(view===4?(!archived(p)||!matchesPeriod(p,yearChoice,true)):(view===3?!includeOld:view!==2||!historyOn)&&archived(p)))return
@@ -1527,11 +1577,15 @@ if(view===3)return carto(items)
 if(view===2)return calendar(items)
 exportRows=items.map(([p])=>p);return board(items)
 }
-function edit(i=-1,j=4){
-current=i;let p=data[i]||{region:regions[j],phase:view===6?0:1},input=(k,l,t='text')=>'<label>'+l+'<input name="'+k+'" type="'+t+'" '+(k==='name'?'required pattern=".*\\S.*"':'')+(t==='number'?' min=0 step=0.01':'')+' value="'+esc(p[k])+'"></label>'
-heading.textContent=i<0?'Nouvel événement':'Fiche événement'+(p.demo?' · Exemple':'');removeBtn.hidden=i<0
+function edit(i=-1,j=4,draft=null){
+duplicateDraft=draft
+copyControls.hidden=i<0
+copyHint.textContent='La copie reprend la dernière fiche enregistrée.'
+copyTarget.value=String([0,4,6,7].includes(view)?view:archived(data[i]||{})?4:data[i]?.phase===0?6:0)
+current=i;let p=draft||data[i]||{region:regions[j],phase:view===6?0:1},input=(k,l,t='text')=>'<label>'+l+'<input name="'+k+'" type="'+t+'" '+(k==='name'?'required pattern=".*\\S.*"':'')+(t==='number'?' min=0 step=0.01':'')+' value="'+esc(p[k])+'"></label>'
+heading.textContent=draft?'Nouvelle copie · À enregistrer':i<0?'Nouvel événement':'Fiche événement'+(p.demo?' · Exemple':'');removeBtn.hidden=i<0
 fields.innerHTML=input('name','Événement *')+extra(p)+Object.entries({city:'Ville',address:'Adresse et emplacement',client:'Client / organisateur',contact:'Contact site et téléphone',nd:'ND / commande FTTH',imb:'IMB ou ND Éligibilité',tech:'Technicien / équipe'}).map(([k,l])=>input(k,l)).join('')
-fields.innerHTML+='<label>Présence Plan'+pick(p,'plan')+'</label><label>Routeur Stock SAV'+pick(p,'sav')+'</label><label class="full jaToggle"><input type=checkbox id=savCount> Inclure dans le graphique Routeur Stock SAV<small>Oui et Non sont comptabilisés. Décocher remet le choix sur « À préciser ».</small></label><section class="full jaFields caPair">'+input('sold','CA HT vendu (€)','number')+input('partner','CA HT Partenariat (€)','number')+'</section>'+jaFields(p)+'<label class="full jaToggle"><input type=checkbox name=jaTracked '+(tracked(p)||current<0&&view===7?'checked':'')+'> Ajouter au suivi Rémunération JA<small>La ligne est mise à jour à l’enregistrement. Décoche pour la retirer sans perdre les informations.</small></label>'
+fields.innerHTML+='<label>Présence Plan'+pick(p,'plan')+'</label><label>Routeur Stock SAV'+pick(p,'sav')+'</label><label class="full jaToggle"><input type=checkbox id=savCount> Inclure dans le graphique Routeur Stock SAV<small>Oui et Non sont comptabilisés. Décocher remet le choix sur « À préciser ».</small></label><section class="full jaFields caPair">'+input('sold','CA HT vendu (€)','number')+input('partner','CA HT Partenariat (€)','number')+'</section>'+jaFields(p)+'<label class="full jaToggle"><input type=checkbox name=jaTracked '+(tracked(p)||current<0&&!draft&&view===7?'checked':'')+'> Ajouter au suivi Rémunération JA<small>La ligne est mise à jour à l’enregistrement. Décoche pour la retirer sans perdre les informations.</small></label>'
 scheduleFields.innerHTML=input('request','Date d’arrivée de la commande','date')+dates.map((k,j)=>input(k,labels[j],'date')).join('')
 openDiscussion(p);bindSav();quotes=JSON.parse(p.quotes||'[]');selectedQuote=0;quoteFields.innerHTML='';sheetTab(0)
 modal.showModal();modal.scrollTop=0
@@ -1539,8 +1593,19 @@ modal.showModal();modal.scrollTop=0
 function save(a){cloudChanged();let sameSize=a.length===data.length;let delta=a.filter(archived).length-data.filter(archived).length;data=a;modal.close();render()
 if(sameSize&&delta&&a.length&&Math.abs(delta)===1){notice.textContent=delta>0?'Dossier déplacé dans Archives':'Dossier sorti des archives';clearTimeout(window.noteTimer);window.noteTimer=setTimeout(()=>notice.textContent='',4000)}}
 editor.addEventListener('invalid',e=>{if(quoteFields.contains(e.target))sheetTab(2);else if(scheduleFields.contains(e.target))sheetTab(1);else sheetTab(0)},true)
-editor.onsubmit=e=>{e.preventDefault();postMessageToThread();let p={checks:[],...data[current],thread:JSON.stringify(thread),...Object.fromEntries(new FormData(editor)),quotes:JSON.stringify(quotes)};delete p.demo;p.phase=data[current]?.phase??(view===6?0:1);p.jaTracked=editor.elements.namedItem('jaTracked').checked;if(p.phase===0&&data[current]?.phase!==0)p.sale=salesStates[0];routeSale(p)
+editor.onsubmit=e=>{e.preventDefault();postMessageToThread();let p={checks:[],...(duplicateDraft||data[current]),thread:JSON.stringify(thread),...Object.fromEntries(new FormData(editor)),quotes:JSON.stringify(quotes)};delete p.demo;p.phase=duplicateDraft?.phase??data[current]?.phase??(view===6?0:1);p.jaTracked=editor.elements.namedItem('jaTracked').checked;if(!duplicateDraft&&p.phase===0&&data[current]?.phase!==0)p.sale=salesStates[0];routeSale(p)
 if(p.request&&p.install&&p.request>p.install)return alert('La commande doit arriver au plus tard le jour de l’installation.');let d=dates.map(k=>p[k]).filter(Boolean);if(d.some((x,i)=>i&&x<d[i-1]))return alert('Vérifie l’ordre des dates du planning.')
+if(duplicateDraft){
+ view=duplicateTarget
+ if(view===7&&tracked(p)){jaSelection=jaYear(p);payFilter=''}
+ else{
+  view=archived(p)?4:p.phase===0?6:0
+  if(view===4)yearChoice=archiveYear(p)
+  if(view===0)eventYear=archiveYear(p)
+  installationMonths.delete(monthKeyForYear(archiveYear(p),view===4))
+ }
+ folded.clear();focusDash=-1
+}
 if(current<0&&(view===4&&!archived(p)||view===7&&!tracked(p)))view=0;if(view===0&&p.phase===0)view=6;if(view===6&&p.phase!==0)view=0;let a=data.slice();a[current<0?a.length:current]=p;metric=-1;q.value='';filter.selectedIndex=0;save(a)}
 function removeItem(){if(confirm('Supprimer ce dossier ?'))save(data.filter((_,i)=>i!==current))}
 function clearExamples(){if(confirm('Retirer les exemples non modifiés ?'))save(data.filter(p=>!p.demo))}
@@ -1564,13 +1629,14 @@ async function requestDB(path,method,body){
  if(Date.now()>session.expires_at*1000-90000)session=await callSB('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:session.refresh_token})
  return callSB(path,method,body,session.access_token)
 }
-function cloudPayload(){return {dossiers:data,stock:inventory,colonnes:layouts,onglets:order}}
+function cloudPayload(){return {dossiers:data,stock:inventory,colonnes:layouts,onglets:order,ordreEventBoard:1,annees:customYears}}
 function loadCloud(row){
  const p=row.donnees
  if(!Number.isInteger(row.version)||!p||!Array.isArray(p.dossiers)||!checkStock(p.stock))throw Error('Format de sauvegarde inattendu')
  const nextLayouts=readColumns(p.colonnes)
- const nextOrder=Array.isArray(p.onglets)?[...new Set([...p.onglets.filter(i=>defaultOrder.includes(i)),...defaultOrder])]:defaultOrder.slice()
- data=p.dossiers;inventory=p.stock;layouts=nextLayouts;order=nextOrder;cloudVersion=row.version
+ customYears=Array.isArray(p.annees)?p.annees.filter(y=>typeof y==='string'&&/^[1-9]\d{3}$/.test(y)):[]
+ const nextOrder=p.ordreEventBoard===1&&Array.isArray(p.onglets)?[...new Set([...p.onglets.filter(i=>defaultOrder.includes(i)),...defaultOrder])]:defaultOrder.slice()
+ data=p.dossiers;inventory=p.stock;layouts=nextLayouts;order=nextOrder;lastSaved=row.updated_at;cloudVersion=row.version
  render()
 }
 function cloudChanged(){
@@ -1593,7 +1659,7 @@ async function syncCloud(){
     blocked=true;resolveCloud.hidden=false
     stateLabel('Conflit · Sauvegarde ta copie avant de recharger',true);return
    }
-   cloudVersion=rows[0].version;dirty=stamp!==revision;again=dirty
+   lastSaved=rows[0].updated_at;cloudVersion=rows[0].version;dirty=stamp!==revision;again=dirty
   }else if(!editing()){
    const [meta]=await requestDB(rowPath+'&select=version')
    if(!meta)throw Error('Accès refusé')
@@ -1602,7 +1668,7 @@ async function syncCloud(){
     if(!dirty&&!editing())loadCloud(row)
    }
   }
-  if(!dirty)stateLabel('Synchronisé · v'+cloudVersion)
+  if(!dirty)stateLabel(displaySaved())
  }catch(e){stateLabel(dirty?'Non enregistré · Réessayer':'Connexion à vérifier · Réessayer',true)}
  finally{working=false;if(again)setTimeout(syncCloud,100)}
 }
@@ -1641,7 +1707,7 @@ authForm.onsubmit=async e=>{
    row=initial
   }
   loadCloud(row);onlineReady=true;document.body.classList.add('connected')
-  stateLabel('Synchronisé · v'+cloudVersion)
+  stateLabel(displaySaved())
   recoverBtn.hidden=!(localStorage.fibreV1||localStorage.eventsStock)
   authError.textContent=''
  }catch(err){
