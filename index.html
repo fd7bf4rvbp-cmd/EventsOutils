@@ -1,4 +1,4 @@
-<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EventBoard</title>
+<!doctype html><html lang=fr><meta charset=utf-8><meta name="referrer" content="strict-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-htkjXTQoDWZ8ydEItMzh3n5E33EtkSi92iVqBUGmi9k=' 'sha256-xcY8cqJ9SHxLAvG/Q8B0MYecUhDg3hCBQmAyWuhW9bQ=' 'sha256-S47VZUHNR6qBOuOw7zGD9WA/lEq5ajhiPAP8LJ28NyQ=' 'sha256-og9n7kf9xYdfrlCmYvlTkUTWY9nsSxcOSoUXhQoJILI=' 'sha256-ZLbhtFd04f48wTuQYcgreSD6DL33Zuf7+EZdpoOCmw0=' 'sha256-JYxc13+IicA7Rb3xACy99eXDq6pVSiOUgkN66E2bQ8Q=' 'sha256-MuIlyELITEEP7QDCXzF267Hl/Hy8fWrhIwNX6N5k7dY=' 'sha256-qTOTIu/vNa3MFDdMKaXx51iP2IMw72sBhHQHncwsyUc='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://tile.openstreetmap.org; connect-src https://tbgxzxavnvgrgahjcgsq.supabase.co https://data.geopf.fr; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name=viewport content="width=device-width,initial-scale=1"><title>EventBoard</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#192338;font:14px Arial,sans-serif}header,nav,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:white;padding:16px 5%;border-bottom:1px solid #e4e6ed}strong{font-size:21px;letter-spacing:-1px;margin-right:4vw}strong i{color:#e75111;font-style:normal}button,input,textarea,select{font:inherit;border:1px solid #dfe3eb;background:white;color:inherit;padding:11px 14px;border-radius:9px;max-width:100%}button{cursor:pointer;font-weight:600}button:hover,tr:hover{background:#fff1e7}nav button{border:none;color:#667085}.active{background:#fff0e5;color:#bc4707}.right{margin-left:auto}main{width:90%;max-width:1320px;margin:28px auto}.hero{background:#111e36;color:white;padding:29px;border-radius:18px;position:relative;overflow:hidden}.hero svg{position:absolute;right:0;top:0;height:100%;width:56%}.hero div{position:relative}h1{font-size:30px;letter-spacing:-1px;margin:9px 0 18px}.primary{background:#ff7229;color:#171c28;border:none;padding:13px 18px}.primary:hover{background:#ff914f}small,label{color:#627087;font-size:13px}small{display:block;margin-top:6px}.cards,.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.cards button,.panel{background:white;border:1px solid #e2e6ee;border-radius:14px;text-align:left}.cards button{padding:18px;color:#59657a}.cards b{display:block;font-size:29px;color:#192338;margin-top:10px}.cards button:hover,.cards .chosen{border-color:#ff7229}.panel{overflow:hidden}.row,footer{padding:18px}h2{font-size:19px;margin:0}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:17px;border-top:1px solid #edf0f5}th{font-size:12px;color:#647188;background:#fafbfc}tr{cursor:pointer}span{display:inline-block;background:var(--bg);color:var(--fg);padding:6px 10px;border-radius:7px;font-size:12px;font-weight:bold}progress{width:78px;accent-color:#ed681f;margin-right:8px;height:9px}.bad{color:#bd3529}dialog{border:none;border-radius:16px;width:760px;padding:0;color:inherit}dialog::backdrop{background:#101b3288}.grid{grid-template-columns:1fr 1fr;padding:0 20px}label input:not([type=checkbox]),textarea,label select{display:block;width:100%;margin-top:5px;color:#17233a}.full,h3{grid-column:1/-1;margin:6px 0}footer{position:sticky;bottom:0;background:white;border-top:1px solid #eee}input[type=checkbox]{accent-color:#eb641a}details{margin-top:16px}summary{cursor:pointer} @media(max-width:740px){.cards{grid-template-columns:1fr 1fr;gap:8px}.cards button{padding:12px}.hero svg{opacity:.35}nav{gap:0}nav button{padding:9px}header{gap:7px}.grid{grid-template-columns:1fr}h1{font-size:25px}.row .right{margin:0}footer{gap:4px}footer button{padding:9px}}
 main{width:97%;max-width:none;margin:10px auto}header{padding:10px 2%}h1{margin:0;font-size:23px}.row{padding:10px}.cards{margin:5px 0 12px}.cards button{padding:12px}.cards b{float:right;margin:0;font-size:18px}.group{width:max-content;min-width:100%;margin-bottom:18px}.bar{position:sticky;left:0;width:fit-content;max-width:95vw;color:#697286;font-size:12px}.bar button,.group td button{border:none;background:none;padding:9px;color:var(--ink)}.bar button:first-child{font-size:15px}.group table{border-collapse:separate;border-spacing:0;border-left:4px solid var(--ink);font-size:12px}.group td,.group th{padding:4px 10px;text-align:center;border-right:1px solid #e0e4eb;max-width:310px;overflow:hidden;text-overflow:ellipsis}.group td:first-child,.group th:first-child{position:sticky;left:0;background:white;min-width:230px;text-align:left;z-index:1}.group td button{padding:5px;color:#213044;overflow:hidden;text-overflow:ellipsis;max-width:280px}.group .done td{background:#edf8dc}.group tbody tr:hover td{background:#fff0df}.group td:has(select){padding:0}.group select{width:100%;border:0;border-radius:0;color:white;font-size:12px;padding:8px;cursor:pointer}.group span{color:white;border-radius:20px;padding:4px 9px}.group em{background:#dceeff;font-style:normal;padding:3px 6px;border-radius:4px}.group tfoot td{background:#f4f6fa;font-weight:bold}.scroll{max-height:70vh}.group th{padding:9px}.group table{width:100%}@media(max-width:600px){.group td:first-child,.group th:first-child{min-width:118px;max-width:125px}.group td button{width:112px;white-space:normal;text-align:left}.cards button{font-size:12px}.bar button:first-child{font-size:12px}} nav{gap:4px}nav div{display:flex;align-items:center;cursor:grab}nav button{padding:10px}nav button:disabled{opacity:.25;cursor:default}.sortBtn{border:1px solid #ddd;font-size:12px}.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#dfe4ec;border-top:1px solid #dfe4ec}.month>div{background:white;padding:7px}.month .weekday{text-align:center;background:#f2f5fa;color:#576579}.date{min-height:96px;font-weight:bold}.date time{display:none}.month .today{box-shadow:inset 0 0 0 2px #ff7229;color:#b14200}.date button{display:block;width:100%;margin-top:5px;text-align:left;font-size:12px;line-height:1.4;padding:6px;overflow-wrap:anywhere;border:none;border-left:3px solid;border-radius:4px;font-weight:400}.date button:hover{filter:brightness(.94)}.date b{display:block}.install{background:#e2f0ff;color:#1158a8}.drop{background:#ffeadb;color:#a33b00}.legend b{padding:6px 10px;border-radius:5px;font-size:12px}.controls strong{text-transform:capitalize;margin:0;font-size:18px}.controls{gap:7px}.controls button{padding:8px 12px}@media(max-width:750px){.month{display:block}.month .weekday,.month .empty{display:none}.date time{display:inline}.date{min-height:auto;border-bottom:1px solid #ddd}.date button{font-size:14px}nav button{padding:8px 6px}}
@@ -18,6 +18,8 @@ body:not(.connected)>header,body:not(.connected)>main,body.connected>#gate{displ
 #cloudState{font-weight:bold;font-size:13px}
 #cloudState[data-bad=true]{color:#a73518}
 </style>
+<style>body.privacy> :not(#privacyDialog){visibility:hidden!important}#privacyDialog::backdrop{background:#142438}#privacyDialog{width:min(420px,95vw);padding:24px}#privacyDialog input{display:block;width:100%;margin:12px 0;padding:10px}</style>
+<dialog id="privacyDialog" closedby="none"><form id="unlockForm" method="post"><h2>EventBoard verrouillé</h2><p id="unlockNotice" role="status"></p><label>Mot de passe<input type="password" autocomplete="current-password" id="unlockPassword" required></label><button class="primary" id="unlockButton">Déverrouiller</button> <button type="button" onclick="leaveCloud()">Déconnexion</button></form></dialog>
 <section id="gate"><form id="authForm" method="post" onsubmit="return false">
 <h1>EventBoard</h1><p>Connecte-toi avec ton compte Supabase pour retrouver tes dossiers.</p>
 <label>Adresse e-mail<input id="loginMail" type="email" autocomplete="username" required></label>
@@ -25,9 +27,9 @@ body:not(.connected)>header,body:not(.connected)>main,body.connected>#gate{displ
 <button id="loginGo" class="primary" disabled>Se connecter</button>
 <p role="alert" id="authError"></p><small>Accès réservé · Les données locales ne sont importées que sur demande.</small>
 </form></section>
-<header><strong><i>◈</i> EventBoard</strong><nav id=tabs></nav><button id=cloudState onclick="syncCloud()" title="Actualiser maintenant" aria-live=polite></button><button id=resolveCloud hidden onclick="resolveConflict()">Résoudre</button><button hidden id=recoverBtn onclick="recoverBrowser()">Importer les anciennes données locales</button><button onclick="leaveCloud()">Déconnexion</button><button onclick="backup()">↓ Sauvegarder</button></header>
+<header><strong><i>◈</i> EventBoard</strong><nav id=tabs></nav><button id=cloudState onclick="syncCloud()" title="Actualiser maintenant" aria-live=polite></button><button id=resolveCloud hidden onclick="resolveConflict()">Résoudre</button><button hidden id=recoverBtn onclick="recoverBrowser()">Importer les anciennes données locales</button><button onclick="lockBoard()">Verrouiller</button><button onclick="leaveCloud()">Déconnexion</button><button onclick="backup()">↓ Sauvegarder</button></header>
 <div class="removeZone floatingZone" ondragover="event.preventDefault()" ondrop="event.preventDefault();hideColumn(dragCol)">Déposer ici pour retirer la colonne</div><main><div class=row><h1 id=pageName>Suivi des opportunités</h1><button id=pasteRecord hidden onclick="pasteOpportunity()">Coller une opportunité</button><button id=newRecord class="primary right" onclick="view===5?stockEdit():edit()">＋ Nouvelle opportunité</button></div><div class=cards id=stats></div><section class=panel><div class=row><h2 id=title></h2><button id=bothBtn onclick="exportBoth()" title="Toutes les lignes des deux onglets, hors archives">↓ Excel · Événements + Avant-vente</button><button id=xBtn onclick="chooseExport()">↓ Exporter Excel</button><button id=columnBtn onclick="showColumns()">⇄ Colonnes</button><input class=right id=q type=search placeholder="Rechercher un dossier…" oninput="render()"><select id=filter onchange="metric=-1;render()"></select></div><div id=yearTabs></div><div id=notice role=status style="color:#00725c;padding-left:12px"></div><div class=scroll id=results></div></section>
-<div class=row><small>Enregistrement local dans ce navigateur</small><button id=clearDemo onclick="clearExamples()">Retirer les exemples</button><button class=right onclick="file.click()">Restaurer une sauvegarde</button><input hidden type=file id=file accept=".json"></div></main>
+<div class=row><small>Synchronisation Supabase · Verrouillage après 15 min d’inactivité</small><button id=clearDemo onclick="clearExamples()">Retirer les exemples</button><button class=right onclick="file.click()">Restaurer une sauvegarde</button><input hidden type=file id=file accept=".json"></div></main>
 <dialog id=columnDialog><div class=row><h2>Ordre des colonnes</h2><button class=right onclick="columnDialog.close()">Fermer ×</button></div><div id=columnList></div><footer><button onclick="layoutChange(defaultColumns(view))">Ordre initial</button><button class="primary right" onclick="columnDialog.close()">Terminer</button></footer></dialog>
 <dialog id=stockModal><form id=stockForm><div class=row><h2>Fiche matériel</h2><button type=button class=right onclick="stockModal.close()">Fermer ×</button></div><div class=grid id=stockFields></div><footer><button id=stockDelete class=bad type=button onclick="if(confirm('Supprimer cet équipement ?'))stockSave(inventory.filter((x,i)=>i!==stockIndex))">Supprimer</button><button class="primary right">Enregistrer</button></footer></form></dialog>
 <dialog id=modal><form id=editor><div class=row><h2 id=heading></h2><button class=right type=button onclick="modal.close()">Fermer ×</button></div><div class=row id=copyControls><button type=button onclick="copyCurrent()">Copier</button><select id=copyTarget aria-label="Destination de la copie"><option value="0">Événements</option><option value="6">Avant-vente</option><option value="4">Archives</option><option value="7">Rémunération JA</option></select><button type=button onclick="pasteOpportunity(data[current],Number(copyTarget.value))">Dupliquer vers cet onglet</button><small id=copyHint>La copie reprend la dernière fiche enregistrée.</small></div><nav id=sheetNav class=row><button type=button onclick="sheetTab(0)">Événement</button><button type=button onclick="sheetTab(1)">Planning</button><button type=button onclick="sheetTab(2)">Devis</button></nav><div class=grid id=fields></div><div class=grid id=scheduleFields hidden></div><div id=quoteFields hidden></div><footer><button type=button class=bad id=removeBtn onclick="removeItem()">Supprimer</button><button type=button class=right onclick="modal.close()">Annuler</button><button class=primary>Enregistrer</button></footer></form></dialog>
@@ -1138,7 +1140,7 @@ function regionalSheet(wb,rows,sales){
 </script>
 <script>
 const phases=['Avant-vente','Production','Intégration','Exploitation','Dépose','Clôturé'],colors=['ede9ff 6547b4','e2efff 255ab2','ffeedc b44c08','dcf6ec 107058','ffe5eb ad3452','eef0f4 526076'],views=['Événements','Tableau de bord','Calendrier','Carto','Archives','Stock Matériels','Avant-vente','Rémunération JA','Indicateurs'],tasks=[['Éligibilité FTTH vérifiée','Pré-visite et cheminement validés','Devis accepté'],['Commande et OT confirmés','Accès site et prévention validés','PTO et Livebox installées','Débit testé'],['Switch et bornes installés','Wi-Fi et VLAN testés','Recette client validée'],['Permanence traitée','Fin de prestation confirmée'],['Accès résilié','Matériel récupéré','Retour et valorisation confirmés']]
-const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),day=n=>{let d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')},fmt=d=>d?d.split('-').reverse().join('/'):'À planifier',dates=['visit','install','integration','start','end','drop'],labels=['Pré-visite','Installation FTTH','Intégration','Début événement','Fin événement','Dépose'],gear=['Livebox','Switch PoE','Borne Wi-Fi','SFP','Téléphone IP']
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll("'",'&#39;').replaceAll('"','&quot;'),day=n=>{let d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')},fmt=d=>d?d.split('-').reverse().join('/'):'À planifier',dates=['visit','install','integration','start','end','drop'],labels=['Pré-visite','Installation FTTH','Intégration','Début événement','Fin événement','Dépose'],gear=['Livebox','Switch PoE','Borne Wi-Fi','SFP','Téléphone IP']
 let data=[]
 const regions=['Bourgogne · 21/58/71/89','Franche-Comté · 25/39/70/90','Lorraine · 54/55/57/88','Alsace · 67/68','À classer'],inks=['#cd9100','#ed8022','#007ca8','#069975','#667085']
 const opts={sav:["À préciser","OUI","NON"],region:regions,status:['Attente saisie commande','Technicien à identifier','Planifiée','En cours','Fait','Bloquée'],router:['À commander','Commandé','LIVEBOX','Livré','Pas de matériel'],removal:['À créer','À affecter','Planifiée','Fait','Pas d’action à prévoir'],plan:['À préciser','OUI','NON'],order:['Non nécessaire','À lancer','En cours','Terminée']}
@@ -1609,9 +1611,70 @@ if(duplicateDraft){
 if(current<0&&(view===4&&!archived(p)||view===7&&!tracked(p)))view=0;if(view===0&&p.phase===0)view=6;if(view===6&&p.phase!==0)view=0;let a=data.slice();a[current<0?a.length:current]=p;metric=-1;q.value='';filter.selectedIndex=0;save(a)}
 function removeItem(){if(confirm('Supprimer ce dossier ?'))save(data.filter((_,i)=>i!==current))}
 function clearExamples(){if(confirm('Retirer les exemples non modifiés ?'))save(data.filter(p=>!p.demo))}
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({dossiers:data,stock:inventory,colonnes:layouts})],{type:'application/json'}));a.download='EventBoard-'+day(0)+'.json';a.click()}
-function importBackup(payload){let a=payload.dossiers??payload;if(payload.dossiers&&(!checkStock(payload.stock)||![0,5].every(v=>validOrder(payload.colonnes?.[v],v))))throw Error();if(!Array.isArray(a)||a.some(p=>p.thread&&!validThread(p.thread)||p.quotes&&!validQuotes(p.quotes)||p.request&&!/^\d{4}-\d\d-\d\d$/.test(p.request)||p.products&&typeof p.products!=='string')||!a.every(p=>typeof p?.name==='string'&&Number.isInteger(p.phase)&&phases[p.phase]&&Array.isArray(p.checks)&&dates.every(k=>!p[k]||typeof p[k]==='string'&&/^\d{4}-\d\d-\d\d$/.test(p[k]))&&Object.values(p).every(v=>['string','number','boolean'].includes(typeof v)||v===p.checks&&v.every(x=>typeof x==='boolean'))))throw Error();if(confirm('Cette opération remplacera aussi les données Supabase. Remplacer les dossiers actuels par les '+a.length+' dossiers de cette sauvegarde ?'+(payload.dossiers?' Le stock sera remplacé par '+payload.stock.length+' équipements.':''))){if(payload.dossiers){layouts=readColumns(payload.colonnes);cloudChanged();stockSave(payload.stock)}save(a);if(data!==a||payload.dossiers&&inventory!==payload.stock)throw Error('Échec de stockage local.');return true}return false}
-file.onchange=async()=>{try{importBackup(JSON.parse(await file.files[0].text()))}catch{alert('Sauvegarde invalide ou espace local insuffisant.')}file.value=''}
+function backup(){if(locked||!onlineReady||!confirm('Le fichier JSON contient tes données en clair. Le télécharger dans un emplacement protégé ?'))return false;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({dossiers:data,stock:inventory,colonnes:layouts})],{type:'application/json'}));a.download='EventBoard-'+day(0)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);return true}
+function importBackup(payload){let a=payload.dossiers??payload;if(payload.dossiers&&(!checkStock(payload.stock)||![0,5].every(v=>validOrder(payload.colonnes?.[v],v))))throw Error();if(!validEventRows(a))throw Error();if(confirm('Cette opération remplacera aussi les données Supabase. Remplacer les dossiers actuels par les '+a.length+' dossiers de cette sauvegarde ?'+(payload.dossiers?' Le stock sera remplacé par '+payload.stock.length+' équipements.':''))){if(payload.dossiers){layouts=readColumns(payload.colonnes);cloudChanged();stockSave(payload.stock)}save(a);if(data!==a||payload.dossiers&&inventory!==payload.stock)throw Error('Échec de stockage local.');return true}return false}
+file.onchange=async()=>{try{if(!file.files[0])return;if(file.files[0].size>16777216)throw Error();const raw=await file.files[0].text();if(!locked&&onlineReady)importBackup(JSON.parse(raw))}catch{alert('Sauvegarde invalide ou espace local insuffisant.')}file.value=''}
+const idleLimit=15*60*1000
+let activityAt=Date.now(),locked=false,ownerSessionId='',authBusy=false
+function lockBoard(){
+ if(locked||!onlineReady)return
+ locked=true
+ ownerSessionId=session?.user?.id
+ document.body.classList.add('privacy')
+ unlockPassword.value=''
+ unlockNotice.textContent='Reconnecte-toi pour reprendre ta fiche.'
+ privacyDialog.showModal()
+ unlockPassword.focus()
+}
+function checkTimeout(){
+ if(onlineReady&&!locked&&Date.now()-activityAt>=idleLimit)lockBoard()
+}
+for(const type of ['pointerdown','keydown','input','wheel','touchstart']){
+ document.addEventListener(type,e=>{
+  if(!e.isTrusted||!onlineReady)return
+  checkTimeout()
+  if(!locked)activityAt=Date.now()
+ },{capture:true,passive:true})
+}
+setInterval(checkTimeout,5000)
+document.addEventListener('visibilitychange',checkTimeout)
+window.addEventListener('focus',checkTimeout)
+window.addEventListener('pagehide',()=>document.body.classList.add('privacy'))
+privacyDialog.oncancel=e=>e.preventDefault()
+unlockForm.onsubmit=async e=>{
+ e.preventDefault()
+ if(authBusy||!locked||working)return
+ authBusy=true;unlockButton.disabled=true
+ let candidate
+ try{
+  const password=unlockPassword.value
+  unlockPassword.value=''
+  candidate=await callSB('/auth/v1/token?grant_type=password','POST',{email:session.user.email,password})
+  if(!ownerSessionId||candidate.user.id!==ownerSessionId)throw Error()
+  const [record]=await callSB(rowPath+'&select=version','GET',null,candidate.access_token)
+  if(!record)throw Error()
+  const old=session
+  session=candidate;candidate=null
+  if(old.session_id!==session.session_id||old.access_token!==session.access_token)callSB('/auth/v1/logout?scope=local','POST',null,old.access_token).catch(()=>{})
+  activityAt=Date.now();locked=false
+  privacyDialog.close();document.body.classList.remove('privacy')
+  syncCloud()
+ }catch{
+  if(candidate)callSB('/auth/v1/logout?scope=local','POST',null,candidate.access_token).catch(()=>{})
+  unlockNotice.textContent='Reconnexion impossible. Vérifie ton mot de passe et ta connexion.'
+ }finally{authBusy=false;unlockButton.disabled=false}
+}
+function validEventRows(rows){
+ return Array.isArray(rows)&&rows.every(p=>{
+  if(!p||typeof p.name!=='string'||!Number.isInteger(p.phase)||!phases[p.phase])return false
+  if(!Array.isArray(p.checks)||!p.checks.every(v=>typeof v==='boolean'))return false
+  if(!Object.entries(p).every(([k,v])=>k==='checks'||(!['__proto__','constructor','prototype'].includes(k)&&(['boolean','string'].includes(typeof v)||Number.isFinite(v)))))return false
+  if(![...dates,'request','jaDate'].every(k=>!p[k]||typeof p[k]==='string'&&/^\d{4}-\d\d-\d\d$/.test(p[k])))return false
+  if(!['city','address','products','thread','quotes'].every(k=>p[k]==null||typeof p[k]==='string'))return false
+  return (!p.thread||validThread(p.thread))&&(!p.quotes||validQuotes(p.quotes))
+ })
+}
+
 const sbRoot='https://tbgxzxavnvgrgahjcgsq.supabase.co'
 const publicKey='sb_publishable_EyRw1Vovyrt8H0uqoxLGQA_CHPkLCW1'
 const rowPath='/rest/v1/parametres?id=eq.events-v1'
@@ -1621,7 +1684,7 @@ async function callSB(path,method='GET',body,token){
  const headers={apikey:publicKey,'Content-Type':'application/json'}
  if(token)headers.Authorization='Bearer '+token
  if(method==='PATCH'||path==='/rest/v1/parametres')headers.Prefer='return=representation'
- const res=await fetch(sbRoot+path,{method,headers,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000),body:body?JSON.stringify(body):undefined})
+ const res=await fetch(sbRoot+path,{method,headers,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000),body:body?JSON.stringify(body):undefined})
  if(!res.ok)throw Error('HTTP '+res.status)
  return res.status===204?null:res.json()
 }
@@ -1632,7 +1695,7 @@ async function requestDB(path,method,body){
 function cloudPayload(){return {dossiers:data,stock:inventory,colonnes:layouts,onglets:order,ordreEventBoard:1,annees:customYears}}
 function loadCloud(row){
  const p=row.donnees
- if(!Number.isInteger(row.version)||!p||!Array.isArray(p.dossiers)||!checkStock(p.stock))throw Error('Format de sauvegarde inattendu')
+ if(!Number.isInteger(row.version)||!p||!validEventRows(p.dossiers)||!checkStock(p.stock))throw Error('Format de sauvegarde inattendu')
  const nextLayouts=readColumns(p.colonnes)
  customYears=Array.isArray(p.annees)?p.annees.filter(y=>typeof y==='string'&&/^[1-9]\d{3}$/.test(y)):[]
  const nextOrder=p.ordreEventBoard===1&&Array.isArray(p.onglets)?[...new Set([...p.onglets.filter(i=>defaultOrder.includes(i)),...defaultOrder])]:defaultOrder.slice()
@@ -1648,7 +1711,7 @@ function cloudChanged(){
 }
 function editing(){return document.querySelector('dialog[open]')||sorting||dragCol!=null||results.contains(document.activeElement)}
 async function syncCloud(){
- if(!onlineReady||working||blocked)return
+ checkTimeout();if(!onlineReady||locked||working||blocked)return
  working=true
  let again=false
  try{
@@ -1662,19 +1725,19 @@ async function syncCloud(){
    lastSaved=rows[0].updated_at;cloudVersion=rows[0].version;dirty=stamp!==revision;again=dirty
   }else if(!editing()){
    const [meta]=await requestDB(rowPath+'&select=version')
-   if(!meta)throw Error('Accès refusé')
+   if(!meta){lockBoard();throw Error('Accès refusé')}
    if(meta.version!==cloudVersion&&!dirty&&!editing()){
     const [row]=await requestDB(rowPath)
     if(!dirty&&!editing())loadCloud(row)
    }
   }
   if(!dirty)stateLabel(displaySaved())
- }catch(e){stateLabel(dirty?'Non enregistré · Réessayer':'Connexion à vérifier · Réessayer',true)}
+ }catch(e){if(/^HTTP (400|401|403)$/.test(e.message))lockBoard();stateLabel(dirty?'Non enregistré · Réessayer':'Connexion à vérifier · Réessayer',true)}
  finally{working=false;if(again)setTimeout(syncCloud,100)}
 }
 async function resolveConflict(){
  if(!confirm('Télécharger une sauvegarde JSON de ta copie puis recharger la version distante ?'))return
- backup()
+ if(!backup())return
  if(confirm('Vérifie le téléchargement. Abandonner les modifications locales et recharger ?')){
   dirty=false;blocked=false;resolveCloud.hidden=true;cloudVersion=-1;syncCloud()
  }
@@ -1688,16 +1751,17 @@ function recoverBrowser(){
  }catch{alert('Import impossible. Utilise ta sauvegarde JSON.')}
 }
 async function leaveCloud(){
- if(working)return alert('Attends la fin du transfert.')
+ if(working||authBusy)return alert('Attends la fin du transfert.')
  if(dirty&&!confirm('Des modifications ne sont pas enregistrées. Quitter et les perdre ?'))return
  onlineReady=false;dirty=false
+ privacyDialog.close();document.body.classList.add('privacy')
  document.body.classList.remove('connected')
  loginGo.disabled=true
  try{await callSB('/auth/v1/logout?scope=local','POST',null,session.access_token)}catch{}
  location.reload()
 }
 authForm.onsubmit=async e=>{
- e.preventDefault();loginGo.disabled=true;authError.textContent='Connexion…'
+ e.preventDefault();if(authBusy||onlineReady||window.top!==window.self)return;authBusy=true;loginGo.disabled=true;authError.textContent='Connexion…'
  try{
   session=await callSB('/auth/v1/token?grant_type=password','POST',{email:loginMail.value.trim(),password:loginPass.value})
   loginPass.value=''
@@ -1706,16 +1770,18 @@ authForm.onsubmit=async e=>{
    const [initial]=await requestDB('/rest/v1/parametres','POST',{id:'events-v1',donnees:cloudPayload(),version:1})
    row=initial
   }
-  loadCloud(row);onlineReady=true;document.body.classList.add('connected')
+  loadCloud(row);activityAt=Date.now();onlineReady=true;document.body.classList.add('connected')
   stateLabel(displaySaved())
   recoverBtn.hidden=!(localStorage.fibreV1||localStorage.eventsStock)
   authError.textContent=''
  }catch(err){
   session=null;loginPass.value=''
   authError.textContent='Connexion impossible. Vérifie tes identifiants, le réseau et les droits sur parametres. '+err.message
- }finally{loginGo.disabled=false}
+ }finally{authBusy=false;loginGo.disabled=false}
 }
-loginGo.disabled=false
+if(window.top!==window.self||location.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(location.hostname)){
+ authForm.replaceChildren('Ouvre EventBoard directement sur sa page HTTPS.')
+}else loginGo.disabled=false
 setInterval(()=>{if(!document.hidden||dirty)syncCloud()},15000)
 window.addEventListener('online',syncCloud)
 window.addEventListener('focus',()=>setTimeout(syncCloud,150))
