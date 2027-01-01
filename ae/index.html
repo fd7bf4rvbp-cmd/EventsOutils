@@ -171,7 +171,7 @@ body:not(.archi-ready) .topbar,body:not(.archi-ready) .workspace{visibility:hidd
  <div class="sidebar-bottom"><button class="btn soft" id="btnCustomModel">+ Créer un modèle personnalisé</button><span>✦ Modèles éditables · <strong>synoptiques cloud privés</strong> · photos en ligne</span></div></aside>
  <section class="main" id="main">
   <div class="workarea">
-   <div class="toolbar" id="toolbar"><div class="mode-switch"><button class="active" data-mode="logic">Logique</button><button data-mode="physique">Physique</button></div><div class="tool-sep"></div>
+   <div class="toolbar" id="toolbar"><button type="button" class="tool-btn mobile-actions-btn" id="mobileActionsBtn" title="Actions sur l’équipement ou la liaison sélectionnée">⋯ Actions</button><div class="mode-switch"><button class="active" data-mode="logic">Logique</button><button data-mode="physique">Physique</button></div><div class="tool-sep"></div>
     <button class="tool-btn" id="btnConnect" title="Créer une connexion entre deux équipements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 5h6a5 5 0 0 1 5 5v6M5 8v11h11"/></svg>Liaison</button>
     <button class="tool-btn" id="btnAutoLayout" title="Réorganiser automatiquement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="7" height="7" rx="1"/><rect x="15" y="3" width="7" height="7" rx="1"/><rect x="8" y="15" width="8" height="7" rx="1"/><path d="M5.5 10v3h6.5v2m6.5-5v3H12"/></svg>Organiser</button>
     <button class="tool-btn" id="btnLogo" title="Importer ou remplacer le logo de l'évènement pour l'export PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5h16v14z"/><circle cx="9" cy="10" r="2"/><path d="m6 16 4-4 3 3 3-4 2 5"/></svg>Logo</button>
@@ -500,7 +500,7 @@ function renderLinks(){
 }
 
 function renderStats(){const total=project.nodes.length,links=project.links.length,ports=links*2;$('quickstats').innerHTML=`<div class="quickstat"><b>${total}</b><small>équipements</small></div><div class="quickstat"><b>${links}</b><small>liaisons</small></div><div class="quickstat"><b>${ports}</b><small>ports reliés</small></div>`;}
-function setView(v){view=v;document.querySelectorAll('.top-tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('workarea');document.querySelector('.workarea').classList.toggle('hidden',view!=='schema');$('overview').classList.toggle('hidden',view==='schema');$('inspector').classList.toggle('hidden',view!=='schema'||!showInspector);$('sidebar').classList.toggle('hidden',view!=='schema');if(view!=='schema')renderOverview();else{render();requestAnimationFrame(transform);}}
+function setView(v){view=v;const libBtn=$('mobileLibraryBtn');if(libBtn)libBtn.classList.toggle('hidden',v!=='schema');document.querySelectorAll('.top-tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('workarea');document.querySelector('.workarea').classList.toggle('hidden',view!=='schema');$('overview').classList.toggle('hidden',view==='schema');$('inspector').classList.toggle('hidden',view!=='schema'||!showInspector);$('sidebar').classList.toggle('hidden',view!=='schema');if(view!=='schema')renderOverview();else{render();requestAnimationFrame(transform);}}
 function render(){ $('projectName').value=project.name||'';document.body.classList.toggle('archi-readonly',archiCloudReady&&archiCloudPermission==='view');const logoBtn=$('btnLogo');if(logoBtn){logoBtn.classList.toggle('active',!!project.logo);logoBtn.title=project.logo?"Remplacer le logo de l'évènement utilisé dans le PDF":"Importer le logo de l'évènement pour le PDF";logoBtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5h16v14z"/><circle cx="9" cy="10" r="2"/><path d="m6 16 4-4 3 3 3-4 2 5"/></svg>${project.logo?'Logo ✓':'Logo'}`;}document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$('btnConnect').classList.toggle('active',linkMode);$('viewport').classList.toggle('connecting',linkMode);$('connectBanner').classList.toggle('hidden',!linkMode);$('connectText').textContent=linkStartId?`Source sélectionnée : ${node(linkStartId)?.name||''}. Cliquez sur le second équipement.`:'Sélectionnez le premier équipement, puis le second.';
  if(view==='schema'){renderNodes();renderLinks();renderStats();renderInspector();transform();}else renderOverview();}
 function selectItem(s){selection=s;linkStartId=null;linkMode=false;hideTip();closeContextMenu();if(archiMobileMode()&&s)showInspector=true;render();}
@@ -1391,6 +1391,14 @@ $('archiInviteButton').addEventListener('click',async()=>{const email=$('archiIn
 $('archiSignoutButton').addEventListener('click',async()=>{archiCloudReady=false;if(archiClient)await archiClient.auth.signOut();archiShowLogin();});
 
 function archiMobileMode(){return window.matchMedia('(max-width:800px)').matches;}
+$('mobileActionsBtn').addEventListener('click',()=>{
+ if(view!=='schema')return;
+ const r=viewportRect(),point={x:(r.width/2-panX)/zoom,y:(r.height/2-panY)/zoom};
+ const data=selection?.kind==='node'&&node(selection.id)?{kind:'node',id:selection.id,point}:selection?.kind==='link'&&link(selection.id)?{kind:'link',id:selection.id,point}:{kind:'canvas',point};
+ contextData=data;const menu=$('contextMenu');menu.innerHTML=menuHTML(data);menu.classList.remove('hidden');
+ const x=Math.max(8,Math.min(innerWidth-menu.offsetWidth-9,(innerWidth-menu.offsetWidth)/2)),y=Math.max(8,Math.min(innerHeight-menu.offsetHeight-9,160));
+ menu.style.left=x+'px';menu.style.top=y+'px';menu.focus({preventScroll:true});
+});
 function archiMobileLibrary(open){
  const show=!!open&&view==='schema';
  $('sidebar').classList.toggle('mobile-open',show);
