@@ -154,14 +154,14 @@ body:not(.archi-ready) .topbar,body:not(.archi-ready) .workspace{visibility:hidd
  <div class="top-spacer"></div><input id="projectName" class="project-title" title="Nom du synoptique" aria-label="Nom du synoptique" placeholder="Nom du projet">
  <button class="header-action" id="btnImport" title="Importer un schéma JSON"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Importer</span></button>
  <button class="header-action" id="btnExport" title="Exporter le projet au format JSON"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></svg><span>Exporter</span></button>
- <button class="header-action" id="archiProjectsButton" title="Projets sauvegardés sur Supabase">☁ Projets</button><button class="header-action hidden" id="archiAdminButton">Administration</button><button class="header-action" id="archiSignoutButton" title="Déconnexion">Déconnexion</button><button class="header-action primary" id="btnNew">+ <span>Nouveau</span></button>
+ <button class="header-action" id="archiProjectsButton" title="Mes projets et les projets partagés avec moi">☁ Projets</button><button class="header-action hidden" id="archiShareButton" title="Partager ce projet avec un éditeur">Partager</button><button class="header-action hidden" id="archiAdminButton">Administration</button><button class="header-action" id="archiSignoutButton" title="Déconnexion">Déconnexion</button><button class="header-action primary" id="btnNew">+ <span>Nouveau</span></button>
 </header>
 <div class="workspace">
  <aside class="sidebar" id="sidebar"><div class="sidebar-head"><div class="mini-kicker">Catalogue matériel</div><h2>Bibliothèque <span class="count" id="libraryCount">—</span></h2><p class="sidebar-desc muted">Ajoutez des équipements, puis reliez leurs ports dans le schéma.</p></div>
  <div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="librarySearch" placeholder="Modèle, référence, catégorie..." aria-label="Rechercher un modèle"></div>
  <div class="brand-filters" id="brandFilters"><button data-brand="all" class="on">Tous</button><button data-brand="orange">Orange</button><button data-brand="meraki">Meraki</button><button data-brand="autre">Autres</button></div>
  <div class="category-title">ÉQUIPEMENTS <span id="libShown"></span></div><div class="library-list" id="libraryList"></div>
- <div class="sidebar-bottom"><button class="btn soft" id="btnCustomModel">+ Créer un modèle personnalisé</button><span>✦ Modèles éditables · <strong>projets en local</strong> · photos en ligne</span></div></aside>
+ <div class="sidebar-bottom"><button class="btn soft" id="btnCustomModel">+ Créer un modèle personnalisé</button><span>✦ Modèles éditables · <strong>synoptiques cloud privés</strong> · photos en ligne</span></div></aside>
  <section class="main" id="main">
   <div class="workarea">
    <div class="toolbar" id="toolbar"><div class="mode-switch"><button class="active" data-mode="logic">Logique</button><button data-mode="physique">Physique</button></div><div class="tool-sep"></div>
@@ -183,8 +183,9 @@ body:not(.archi-ready) .topbar,body:not(.archi-ready) .workspace{visibility:hidd
 <input type="file" id="fileInput" accept=".json,application/json" class="hidden"><input type="file" id="equipmentPhotoInput" accept="image/jpeg,image/png,image/webp" class="hidden"><input type="file" id="projectLogoInput" accept="image/jpeg,image/png,image/webp,image/svg+xml" class="hidden"><div class="flash" id="flash"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.10/dist/umd/supabase.js"></script>
 
-<div class="archi-overlay" id="archiGate" role="dialog" aria-modal="true"><div class="archi-auth-card"><div class="mini-kicker">ARCHIEVENTS · ACCÈS SÉCURISÉ</div><h1>Connexion à ArchiEvents</h1><p id="archiGateIntro">Compte autorisé et Authenticator nécessaires pour accéder aux synoptiques.</p><div id="archiGateBody"><p>Connexion à Supabase…</p></div><div id="archiGateMessage" role="status"></div></div></div>
-<div class="archi-overlay hidden" id="archiProjectOverlay" role="dialog" aria-modal="true"><div class="archi-auth-card wide"><div class="archi-modal-head"><div><div class="mini-kicker">ARCHIEVENTS · SUPABASE</div><h1>Mes projets réseau</h1><p>Projets partagés entre les éditeurs autorisés. Enregistrement dans le cloud.</p></div><button id="archiProjectsClose" class="secondary">Fermer</button></div><div id="archiProjectList"></div><div class="inline-actions"><button id="archiProjectNew">+ Nouveau projet</button><button class="secondary" id="archiImportLegacy">Importer l'ancien projet local</button></div><div id="archiProjectMessage" role="status"></div></div></div>
+<div class="archi-overlay" id="archiGate" role="dialog" aria-modal="true"><div class="archi-auth-card"><div class="mini-kicker">ARCHIEVENTS · ACCÈS SÉCURISÉ</div><h1>Connexion à ArchiEvents</h1><p id="archiGateIntro">Compte autorisé requis. Authenticator est obligatoire uniquement pour les administrateurs.</p><div id="archiGateBody"><p>Connexion à Supabase…</p></div><div id="archiGateMessage" role="status"></div></div></div>
+<div class="archi-overlay hidden" id="archiProjectOverlay" role="dialog" aria-modal="true"><div class="archi-auth-card wide"><div class="archi-modal-head"><div><div class="mini-kicker">ARCHIEVENTS · SUPABASE</div><h1>Mes projets réseau</h1><p>Espace personnel privé : seuls vos projets et ceux explicitement partagés avec vous sont visibles.</p></div><button id="archiProjectsClose" class="secondary">Fermer</button></div><div id="archiProjectList"></div><div class="inline-actions"><button id="archiProjectNew">+ Nouveau projet</button><button class="secondary" id="archiImportLegacy">Importer l'ancien projet local</button></div><div id="archiProjectMessage" role="status"></div></div></div>
+<div class="archi-overlay hidden" id="archiShareOverlay" role="dialog" aria-modal="true"><div class="archi-auth-card wide"><div class="archi-modal-head"><div><div class="mini-kicker">PARTAGE PRIVÉ</div><h1>Partager un synoptique</h1><p id="archiShareSubtitle">Seul le propriétaire peut inviter des éditeurs actifs. Aucun projet n'est public.</p></div><button id="archiShareClose" class="secondary">Fermer</button></div><div class="two-fields"><label><span>Adresse e-mail d'un éditeur ArchiEvents</span><input id="archiShareEmail" type="email" placeholder="prenom.nom@entreprise.fr" autocomplete="off"></label><label><span>Autorisation</span><select id="archiSharePermission"><option value="view">Lecture seule</option><option value="edit" selected>Modification</option></select></label></div><button id="archiShareGrant">Partager ce projet</button><h2 style="margin:22px 0 10px">Personnes autorisées</h2><div id="archiShareList"></div><p id="archiShareMessage" role="status"></p></div></div>
 <div class="archi-overlay hidden" id="archiAdminOverlay" role="dialog" aria-modal="true"><div class="archi-auth-card wide"><div class="archi-modal-head"><div><div class="mini-kicker">GESTION DES ACCÈS</div><h1>Administrateur</h1><p>Invitez des éditeurs et gérez leurs liens de réinitialisation de mot de passe.</p></div><button id="archiAdminClose" class="secondary">Fermer</button></div><div class="two-fields"><label><span>Adresse e-mail</span><input id="archiInviteEmail" type="email" placeholder="prenom.nom@entreprise.fr" autocomplete="off"></label><label><span>Nom affiché</span><input id="archiInviteName" type="text" placeholder="Prénom Nom"></label></div><button id="archiInviteButton">Inviter un éditeur</button><h2 style="margin:20px 0 8px">Profils ArchiEvents</h2><div id="archiProfileList"></div><p id="archiAdminMessage" role="status"></p></div></div>
 <script>
 'use strict';
@@ -331,14 +332,14 @@ let contextData=null,internalEquipmentClipboard=null;
 const ARCHI_SB_URL='https://tbgxzxavnvgrgahjcgsq.supabase.co';
 const ARCHI_SB_KEY='sb_publishable_EyRw1Vovyrt8H0uqoxLGQA_CHPkLCW1';
 const ARCHI_URL='https://fd7bf4rvbp-cmd.github.io/EventsOutils/ae/';
-let archiClient=null,archiSession=null,archiProfile=null,archiCloudReady=false,archiCloudId=null,archiCloudRevision=0,archiCloudLast='',archiSaving=false,archiSaveAgain=false,archiRecoveryMode=false,archiCurrentFactor=null,archiLocalBackup=null,archiInviteMode=false;
+let archiClient=null,archiSession=null,archiProfile=null,archiCloudReady=false,archiCloudId=null,archiCloudRevision=0,archiCloudLast='',archiSaving=false,archiSaveAgain=false,archiRecoveryMode=false,archiCurrentFactor=null,archiLocalBackup=null,archiInviteMode=false,archiCloudPermission='owner',archiCloudOwnerId=null,archiShareProjectId=null;
 try{const old=JSON.parse(localStorage.getItem(STORAGE)||'null');if(old&&Array.isArray(old.nodes)&&Array.isArray(old.links))archiLocalBackup=old;}catch(e){}
 
 function keepHistory(){history.push(JSON.stringify(project));if(history.length>60)history.shift();redoStack.length=0;}
-function snapshot(){clearTimeout(savingTimer);if(!archiCloudReady){$('saveStatus').textContent='Connexion cloud requise';return;}
+function snapshot(){clearTimeout(savingTimer);if(archiCloudReady&&archiCloudPermission==='view'){$('saveStatus').textContent='Lecture seule · aucune modification enregistrée';if(JSON.stringify(project)!==archiCloudLast){project=JSON.parse(archiCloudLast);render();}return;}if(!archiCloudReady){$('saveStatus').textContent='Connexion cloud requise';return;}
  $('saveStatus').textContent='Synchronisation…';savingTimer=setTimeout(()=>archiSaveCloud().catch(e=>{console.error(e);$('saveStatus').textContent='Erreur de synchronisation';}),720);
 }
-function mutate(fn){keepHistory();fn();snapshot();render();}
+function mutate(fn){if(archiCloudReady&&archiCloudPermission==='view'){toast('Lecture seule : demandez un accès Modification au propriétaire');render();return;}keepHistory();fn();snapshot();render();}
 function undo(){if(!history.length)return;redoStack.push(JSON.stringify(project));project=JSON.parse(history.pop());selection=null;linkStartId=null;snapshot();render();toast('Modification annulée');}
 function redo(){if(!redoStack.length)return;history.push(JSON.stringify(project));project=JSON.parse(redoStack.pop());selection=null;snapshot();render();toast('Modification rétablie');}
 function toast(msg){const el=$('flash');el.textContent=msg;el.classList.add('show');clearTimeout(flashTimer);flashTimer=setTimeout(()=>el.classList.remove('show'),2800);}
@@ -466,7 +467,7 @@ function renderLinks(){
 
 function renderStats(){const total=project.nodes.length,links=project.links.length,ports=links*2;$('quickstats').innerHTML=`<div class="quickstat"><b>${total}</b><small>équipements</small></div><div class="quickstat"><b>${links}</b><small>liaisons</small></div><div class="quickstat"><b>${ports}</b><small>ports reliés</small></div>`;}
 function setView(v){view=v;document.querySelectorAll('.top-tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('workarea');document.querySelector('.workarea').classList.toggle('hidden',view!=='schema');$('overview').classList.toggle('hidden',view==='schema');$('inspector').classList.toggle('hidden',view!=='schema'||!showInspector);$('sidebar').classList.toggle('hidden',view!=='schema');if(view!=='schema')renderOverview();else{render();requestAnimationFrame(transform);}}
-function render(){ $('projectName').value=project.name||'';const logoBtn=$('btnLogo');if(logoBtn){logoBtn.classList.toggle('active',!!project.logo);logoBtn.title=project.logo?"Remplacer le logo de l'évènement utilisé dans le PDF":"Importer le logo de l'évènement pour le PDF";logoBtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5h16v14z"/><circle cx="9" cy="10" r="2"/><path d="m6 16 4-4 3 3 3-4 2 5"/></svg>${project.logo?'Logo ✓':'Logo'}`;}document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$('btnConnect').classList.toggle('active',linkMode);$('viewport').classList.toggle('connecting',linkMode);$('connectBanner').classList.toggle('hidden',!linkMode);$('connectText').textContent=linkStartId?`Source sélectionnée : ${node(linkStartId)?.name||''}. Cliquez sur le second équipement.`:'Sélectionnez le premier équipement, puis le second.';
+function render(){ $('projectName').value=project.name||'';document.body.classList.toggle('archi-readonly',archiCloudReady&&archiCloudPermission==='view');const logoBtn=$('btnLogo');if(logoBtn){logoBtn.classList.toggle('active',!!project.logo);logoBtn.title=project.logo?"Remplacer le logo de l'évènement utilisé dans le PDF":"Importer le logo de l'évènement pour le PDF";logoBtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5h16v14z"/><circle cx="9" cy="10" r="2"/><path d="m6 16 4-4 3 3 3-4 2 5"/></svg>${project.logo?'Logo ✓':'Logo'}`;}document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$('btnConnect').classList.toggle('active',linkMode);$('viewport').classList.toggle('connecting',linkMode);$('connectBanner').classList.toggle('hidden',!linkMode);$('connectText').textContent=linkStartId?`Source sélectionnée : ${node(linkStartId)?.name||''}. Cliquez sur le second équipement.`:'Sélectionnez le premier équipement, puis le second.';
  if(view==='schema'){renderNodes();renderLinks();renderStats();renderInspector();transform();}else renderOverview();}
 function selectItem(s){selection=s;linkStartId=null;linkMode=false;hideTip();closeContextMenu();render();}
 function hideTip(){$('hoverTooltip').classList.add('hidden');hoverNodeId=null;}
@@ -1094,22 +1095,47 @@ $('btnPdf').addEventListener('click',exportPDF);
 // ArchiEvents Cloud : authentification TOTP + RLS, projets synchronisés et gestion des éditeurs.
 function archiGateContent(html,intro='Compte autorisé et Authenticator nécessaires pour accéder aux synoptiques.'){$('archiGateIntro').textContent=intro;$('archiGateBody').innerHTML=html;$('archiGateMessage').textContent='';$('archiGate').classList.remove('hidden');document.body.classList.remove('archi-ready');}
 function archiMsg(message,isError=true){const el=$('archiGateMessage');el.textContent=message;el.className=isError?'error':'success';}
-function archiLock(){archiCloudReady=false;archiCloudId=null;archiProfile=null;archiSession=null;document.body.classList.remove('archi-ready');$('archiProjectOverlay').classList.add('hidden');$('archiAdminOverlay').classList.add('hidden');$('archiAdminButton').classList.add('hidden');}
+function archiLock(){archiCloudReady=false;archiCloudId=null;archiProfile=null;archiSession=null;archiCloudPermission='owner';archiCloudOwnerId=null;archiShareProjectId=null;document.body.classList.remove('archi-ready','archi-readonly');$('archiProjectOverlay').classList.add('hidden');$('archiAdminOverlay').classList.add('hidden');$('archiShareOverlay').classList.add('hidden');$('archiAdminButton').classList.add('hidden');$('archiShareButton').classList.add('hidden');}
 function archiShowLogin(){archiLock();archiGateContent(`<form id="archiLoginForm"><label for="archiEmail">Adresse e-mail</label><input id="archiEmail" type="email" required autocomplete="username"><label for="archiPassword">Mot de passe</label><input id="archiPassword" type="password" required autocomplete="current-password"><button type="submit" style="width:100%">Se connecter</button></form><p><small>Accès exclusivement sur invitation d'un administrateur.</small></p>`);}
-async function archiCheckLogin(){if(!archiClient)return;const {data,error}=await archiClient.auth.getSession();if(error||!data.session){archiShowLogin();return;}archiSession=data.session;if(archiRecoveryMode||archiInviteMode){archiGateContent('<label for="archiNewPassword">Nouveau mot de passe (12 caractères minimum)</label><input id="archiNewPassword" type="password" autocomplete="new-password" minlength="12"><button id="archiUpdatePassword">Enregistrer le mot de passe</button>',archiInviteMode?'Activation de votre compte éditeur':'Réinitialisation du mot de passe');return;}const {data:aal,error:aalError}=await archiClient.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError)throw aalError;
- if(aal.currentLevel!=='aal2'){const {data:factors,error:factorError}=await archiClient.auth.mfa.listFactors();if(factorError)throw factorError;const verified=(factors.totp||[]).find(x=>x.status==='verified');if(verified){archiCurrentFactor=verified.id;archiGateContent(`<label for="archiCode">Code Authenticator à 6 chiffres</label><input id="archiCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button id="archiVerify">Valider le code</button><button class="secondary" id="archiChangeAccount">Changer de compte</button>`,"Ouvrez Microsoft Authenticator ou une application TOTP compatible.");return;}
- const {data:enrolled,error:enrollError}=await archiClient.auth.mfa.enroll({factorType:'totp',friendlyName:'ArchiEvents'});if(enrollError)throw enrollError;archiCurrentFactor=enrolled.id;
- const qr=enrolled.totp?.qr_code||'';archiGateContent(`<p>Scannez ce QR code avec Microsoft Authenticator, puis saisissez le code à 6 chiffres.</p><img class="qr" alt="QR code Authenticator" src="${qr}"><label for="archiCode">Code de validation</label><input id="archiCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button id="archiVerify">Activer Authenticator</button><button class="secondary" id="archiChangeAccount">Changer de compte</button>`,"Activation obligatoire de la double authentification.");return;
+async function archiCheckLogin(){
+ if(!archiClient)return;
+ const {data:sessionData,error:sessionError}=await archiClient.auth.getSession();
+ if(sessionError||!sessionData.session){archiShowLogin();return;}
+ archiSession=sessionData.session;
+ if(archiRecoveryMode||archiInviteMode){
+   archiGateContent('<label for="archiNewPassword">Nouveau mot de passe (12 caractères minimum)</label><input id="archiNewPassword" type="password" autocomplete="new-password" minlength="12"><button id="archiUpdatePassword">Enregistrer le mot de passe</button>',archiInviteMode?'Activation de votre compte éditeur':'Réinitialisation du mot de passe');return;
  }
- const {data:userResult}=await archiClient.auth.getUser();if(!userResult.user){archiShowLogin();return;}
- const {data:profile,error:profileError}=await archiClient.from('archi_profiles').select('uid,email,display_name,role,active').eq('uid',userResult.user.id).maybeSingle();
- if(profileError||!profile||!profile.active){archiGateContent('<p>Ce compte ne dispose pas d’une habilitation ArchiEvents active.</p><button id="archiChangeAccount">Changer de compte</button>','Accès refusé');return;}
- archiSession=(await archiClient.auth.getSession()).data.session;archiProfile=profile;
- $('archiAdminButton').classList.toggle('hidden',profile.role!=='admin');$('archiGate').classList.add('hidden');
+ const {data:userResult,error:userError}=await archiClient.auth.getUser();
+ if(userError||!userResult.user){archiShowLogin();return;}
+ const {data:profile,error:profileError}=await archiClient.from('archi_profiles')
+   .select('uid,email,display_name,role,active').eq('uid',userResult.user.id).maybeSingle();
+ if(profileError||!profile||!profile.active){
+   archiGateContent('<p>Ce compte ne dispose pas d’une habilitation ArchiEvents active.</p><button id="archiChangeAccount">Changer de compte</button>','Accès refusé');return;
+ }
+ // Les éditeurs accèdent à leur espace privé avec e-mail et mot de passe. L'OTP reste obligatoire pour les administrateurs.
+ if(profile.role==='admin'){
+   const {data:aal,error:aalError}=await archiClient.auth.mfa.getAuthenticatorAssuranceLevel();
+   if(aalError)throw aalError;
+   if(aal.currentLevel!=='aal2'){
+     const {data:factors,error:factorError}=await archiClient.auth.mfa.listFactors();if(factorError)throw factorError;
+     const verified=(factors.totp||[]).find(x=>x.status==='verified');
+     if(verified){
+       archiCurrentFactor=verified.id;
+       archiGateContent('<label for="archiCode">Code Authenticator à 6 chiffres</label><input id="archiCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button id="archiVerify">Valider le code</button><button class="secondary" id="archiChangeAccount">Changer de compte</button>','Ouvrez Microsoft Authenticator ou une application TOTP compatible.');return;
+     }
+     const {data:enrolled,error:enrollError}=await archiClient.auth.mfa.enroll({factorType:'totp',friendlyName:'ArchiEvents'});if(enrollError)throw enrollError;
+     archiCurrentFactor=enrolled.id;
+     archiGateContent(`<p>Scannez ce QR code avec Microsoft Authenticator, puis saisissez le code à 6 chiffres.</p><img class="qr" alt="QR code Authenticator" src="${enrolled.totp?.qr_code||''}"><label for="archiCode">Code de validation</label><input id="archiCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button id="archiVerify">Activer Authenticator</button><button class="secondary" id="archiChangeAccount">Changer de compte</button>`,'Activation obligatoire de la double authentification.');return;
+   }
+ }
+ archiSession=(await archiClient.auth.getSession()).data.session;
+ archiProfile=profile;
+ $('archiAdminButton').classList.toggle('hidden',profile.role!=='admin');
+ $('archiGate').classList.add('hidden');
  await archiListProjects(true);
 }
 async function archiSaveCloud(){
- if(!archiCloudReady||!archiCloudId||!archiClient)return;
+ if(!archiCloudReady||!archiCloudId||!archiClient||archiCloudPermission==='view')return;
  const payload=JSON.stringify(project);if(payload===archiCloudLast){$('saveStatus').textContent='Sauvegardé sur Supabase';return;}
  if(archiSaving){archiSaveAgain=true;return;}
  archiSaving=true;const id=archiCloudId,rev=archiCloudRevision;
@@ -1122,20 +1148,107 @@ async function archiSaveCloud(){
 }
 async function archiCreateProject(){if(!archiClient||!archiProfile)throw Error('Connexion requise');archiCloudReady=false;
  const {data,error}=await archiClient.from('archi_projects').insert({name:project.name||'Nouveau synoptique',data:project,created_by:archiProfile.uid,updated_by:archiProfile.uid}).select('id,revision').single();if(error)throw error;
- archiCloudId=data.id;archiCloudRevision=data.revision;archiCloudLast=JSON.stringify(project);archiCloudReady=true;document.body.classList.add('archi-ready');$('saveStatus').textContent='Sauvegardé sur Supabase';render();toast('Projet créé dans Supabase');return data;
+ archiCloudId=data.id;archiCloudOwnerId=archiProfile.uid;archiCloudPermission='owner';archiCloudRevision=data.revision;archiCloudLast=JSON.stringify(project);archiCloudReady=true;document.body.classList.add('archi-ready');document.body.classList.remove('archi-readonly');$('archiShareButton').classList.remove('hidden');$('saveStatus').textContent='Sauvegardé sur Supabase';render();toast('Projet créé dans Supabase');return data;
 }
-async function archiLoadProject(id){clearTimeout(savingTimer);if(archiCloudReady)await archiSaveCloud();archiCloudReady=false;
- const {data,error}=await archiClient.from('archi_projects').select('id,name,data,revision').eq('id',id).single();if(error)throw error;
+async function archiLoadProject(id){
+ clearTimeout(savingTimer);if(archiCloudReady)await archiSaveCloud();archiCloudReady=false;
+ const {data,error}=await archiClient.from('archi_projects').select('id,name,data,revision,created_by').eq('id',id).single();
+ if(error)throw error;
  if(!data.data||!Array.isArray(data.data.nodes)||!Array.isArray(data.data.links))throw Error('Données réseau invalides');
+ const owned=data.created_by===archiProfile.uid;let access='owner';
+ if(!owned){
+   const {data:share,error:shareError}=await archiClient.from('archi_project_shares')
+     .select('permission').eq('project_id',id).eq('user_id',archiProfile.uid).maybeSingle();
+   if(shareError||!share)throw Error('Vous ne disposez plus de droits sur ce projet');
+   access=share.permission;
+ }
  project=data.data;project.name=data.name;project.nodes.forEach(n=>delete n.status);
  project.links.forEach(l=>{if(!l.shape)l.shape='stairs';if(!l.sourceFace)l.sourceFace='auto';if(!l.targetFace)l.targetFace='auto';});
- archiCloudId=data.id;archiCloudRevision=data.revision;archiCloudLast=JSON.stringify(project);archiCloudReady=true;selection=null;history.length=0;redoStack.length=0;mode=project.mode||'logic';
- $('archiGate').classList.add('hidden');$('archiProjectOverlay').classList.add('hidden');document.body.classList.add('archi-ready');render();requestAnimationFrame(centerView);$('saveStatus').textContent='Sauvegardé sur Supabase';
+ archiCloudId=data.id;archiCloudOwnerId=data.created_by;archiCloudPermission=access;
+ archiCloudRevision=data.revision;archiCloudLast=JSON.stringify(project);archiCloudReady=true;
+ selection=null;history.length=0;redoStack.length=0;mode=project.mode||'logic';
+ $('archiShareButton').classList.toggle('hidden',!owned);
+ $('archiGate').classList.add('hidden');$('archiProjectOverlay').classList.add('hidden');
+ document.body.classList.add('archi-ready');document.body.classList.toggle('archi-readonly',access==='view');
+ render();requestAnimationFrame(centerView);
+ $('saveStatus').textContent=access==='view'?'Lecture seule · projet partagé':'Sauvegardé sur Supabase';
 }
-async function archiListProjects(autoOpen=false){const {data,error}=await archiClient.from('archi_projects').select('id,name,updated_at,revision').order('updated_at',{ascending:false}).limit(100);if(error)throw error;
- const list=$('archiProjectList');list.replaceChildren();if(!data.length){list.textContent='Aucun projet enregistré.';}else for(const item of data){const row=document.createElement('div');row.className='cloud-row';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=item.name;const meta=document.createElement('small');meta.textContent=`Révision ${item.revision} · ${new Date(item.updated_at).toLocaleString('fr-FR')}`;info.append(title,meta);const button=document.createElement('button');button.textContent='Ouvrir';button.onclick=()=>archiLoadProject(item.id).catch(e=>{$('archiProjectMessage').textContent=e.message;});row.append(info,button);list.append(row);}
- if(autoOpen){if(data.length)await archiLoadProject(data[0].id);else{project={version:3,name:'Mon synoptique réseau',logo:null,nodes:[],links:[],created:new Date().toISOString(),mode:'logic'};await archiCreateProject();}}
- else $('archiProjectOverlay').classList.remove('hidden');
+async function archiListProjects(autoOpen=false){
+ const {data,error}=await archiClient.from('archi_projects')
+   .select('id,name,updated_at,revision,created_by').order('updated_at',{ascending:false}).limit(150);
+ if(error)throw error;
+ const {data:myShares,error:sharesError}=await archiClient.from('archi_project_shares')
+   .select('project_id,permission').eq('user_id',archiProfile.uid);
+ if(sharesError)throw sharesError;
+ const shareById=new Map((myShares||[]).map(x=>[x.project_id,x.permission]));
+ const list=$('archiProjectList');list.replaceChildren();
+ const mine=(data||[]).filter(p=>p.created_by===archiProfile.uid);
+ const received=(data||[]).filter(p=>p.created_by!==archiProfile.uid);
+ if(!(data||[]).length){list.textContent='Votre espace est vierge. Créez un projet ou importez un synoptique.';}
+ for(const [section,items] of [['Mes projets privés',mine],['Partagés avec moi',received]]){
+   if(!items.length)continue;
+   const h=document.createElement('h2');h.textContent=section;h.style.margin='18px 0 9px';list.append(h);
+   for(const item of items){
+     const isMine=item.created_by===archiProfile.uid;
+     const row=document.createElement('div');row.className='cloud-row';
+     const info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small');
+     title.textContent=item.name;
+     const permission=isMine?'Propriétaire':shareById.get(item.id)==='view'?'Partagé · lecture seule':'Partagé · modification';
+     meta.textContent=`${permission} · Révision ${item.revision} · ${new Date(item.updated_at).toLocaleString('fr-FR')}`;
+     info.append(title,meta);
+     const open=document.createElement('button');open.textContent='Ouvrir';
+     open.onclick=()=>archiLoadProject(item.id).catch(e=>{$('archiProjectMessage').textContent=e.message;});
+     row.append(info,open);
+     if(isMine){
+       const share=document.createElement('button');share.className='secondary';share.textContent='Partager';
+       share.onclick=()=>archiOpenShare(item.id,item.name).catch(e=>{$('archiProjectMessage').textContent=e.message;});
+       row.append(share);
+     }
+     list.append(row);
+   }
+ }
+ if(autoOpen){
+   // La première ouverture se fait toujours sur un projet personnel. Aucun contenu provenant d'autres comptes n'est affiché par défaut.
+   if(mine.length)await archiLoadProject(mine[0].id);
+   else{project={version:3,name:'Mon synoptique réseau',logo:null,nodes:[],links:[],created:new Date().toISOString(),mode:'logic'};await archiCreateProject();}
+ }else $('archiProjectOverlay').classList.remove('hidden');
+}
+async function archiShareAction(body){
+ const {data:sessionInfo,error}=await archiClient.auth.getSession();
+ if(error||!sessionInfo.session)throw Error('Session expirée');
+ const response=await fetch(ARCHI_SB_URL+'/functions/v1/archi-share',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionInfo.session.access_token,'apikey':ARCHI_SB_KEY},
+   body:JSON.stringify(body)
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(data.error||'Partage refusé');return data;
+}
+async function archiOpenShare(id,name){
+ archiShareProjectId=id;
+ $('archiShareSubtitle').textContent='Synoptique : '+(name||project.name||'')+' · partage uniquement avec un éditeur ArchiEvents actif.';
+ $('archiShareOverlay').classList.remove('hidden');
+ $('archiShareMessage').textContent='';
+ await archiRefreshShares();
+}
+async function archiRefreshShares(){
+ const container=$('archiShareList');container.textContent='Chargement…';
+ const {shares}=await archiShareAction({action:'list',project_id:archiShareProjectId});
+ container.replaceChildren();
+ if(!shares?.length){container.textContent='Ce projet est privé : aucune personne invitée.';return;}
+ for(const sh of shares){
+   const row=document.createElement('div');row.className='cloud-row';
+   const info=document.createElement('div'),who=document.createElement('strong'),rights=document.createElement('small');
+   who.textContent=(sh.display_name?sh.display_name+' · ':'')+sh.email;
+   rights.textContent=(sh.permission==='edit'?'Peut modifier':'Lecture seule')+(sh.active?'':' · compte désactivé');
+   info.append(who,rights);
+   const revoke=document.createElement('button');revoke.className='secondary';revoke.textContent='Retirer l’accès';
+   revoke.onclick=async()=>{if(!confirm('Retirer l’accès de '+sh.email+' à ce projet ?'))return;try{
+     await archiShareAction({action:'revoke',project_id:archiShareProjectId,user_id:sh.user_id});
+     $('archiShareMessage').textContent='Accès supprimé.';await archiRefreshShares();
+   }catch(e){$('archiShareMessage').textContent=e.message;}};
+   row.append(info,revoke);container.append(row);
+ }
 }
 async function archiAdminAction(body){const {data:sessionInfo}=await archiClient.auth.getSession();if(!sessionInfo.session)throw Error('Session expirée');const res=await fetch(ARCHI_SB_URL+'/functions/v1/archi-admin',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionInfo.session.access_token,'apikey':ARCHI_SB_KEY},body:JSON.stringify(body)});const result=await res.json();if(!res.ok)throw Error(result.error||'Action refusée');return result;}
 async function archiShowAdmin(){if(archiProfile?.role!=='admin')return;$('archiAdminOverlay').classList.remove('hidden');const list=$('archiProfileList');list.textContent='Chargement…';try{const {profiles}=await archiAdminAction({action:'list'});list.replaceChildren();const table=document.createElement('table'),thead=document.createElement('thead');thead.innerHTML='<tr><th>Compte</th><th>Profil</th><th>Accès</th><th>Actions</th></tr>';table.append(thead);const tbody=document.createElement('tbody');for(const entry of profiles){const tr=document.createElement('tr');const tdUser=document.createElement('td');tdUser.textContent=(entry.display_name?entry.display_name+' · ':'')+entry.email;const tdRole=document.createElement('td');tdRole.textContent=entry.role==='admin'?'Administrateur':'Éditeur';const tdState=document.createElement('td');tdState.textContent=entry.active?'Actif':'Désactivé';const tdActions=document.createElement('td');const reset=document.createElement('button');reset.className='secondary';reset.textContent='Réinit. mot de passe';reset.onclick=async()=>{if(!confirm('Envoyer un nouveau lien de réinitialisation à '+entry.email+' ?'))return;try{await archiAdminAction({action:'reset',uid:entry.uid});$('archiAdminMessage').textContent='Demande de réinitialisation envoyée à '+entry.email;}catch(e){$('archiAdminMessage').textContent=e.message;}};tdActions.append(reset);if(entry.role==='editor'){const toggle=document.createElement('button');toggle.className='secondary';toggle.textContent=entry.active?'Désactiver':'Réactiver';toggle.onclick=async()=>{try{await archiAdminAction({action:'set_active',uid:entry.uid,active:!entry.active});await archiShowAdmin();}catch(e){$('archiAdminMessage').textContent=e.message;}};tdActions.append(toggle);}tr.append(tdUser,tdRole,tdState,tdActions);tbody.append(tr);}table.append(tbody);list.append(table);}catch(e){list.textContent=e.message;}}
@@ -1153,6 +1266,19 @@ $('archiGateBody').addEventListener('click',async e=>{const b=e.target.closest('
  if(b.id==='archiUpdatePassword'){const password=$('archiNewPassword').value;if(password.length<12)throw Error('12 caractères minimum');const {error}=await archiClient.auth.updateUser({password});if(error)throw error;archiRecoveryMode=false;archiInviteMode=false;await archiCheckLogin();}
  }catch(err){archiMsg(err.message);}});
 $('archiProjectsButton').addEventListener('click',()=>archiListProjects().catch(e=>toast(e.message)));
+$('archiShareButton').addEventListener('click',()=>{if(archiCloudPermission!=='owner'||!archiCloudId)return;archiOpenShare(archiCloudId,project.name).catch(e=>{$('archiShareMessage').textContent=e.message;});});
+$('archiShareClose').addEventListener('click',()=>$('archiShareOverlay').classList.add('hidden'));
+$('archiShareGrant').addEventListener('click',async()=>{
+ const email=$('archiShareEmail').value.trim(),permission=$('archiSharePermission').value;
+ if(!email||!archiShareProjectId)return;
+ const button=$('archiShareGrant');button.disabled=true;
+ try{
+   await archiShareAction({action:'grant',project_id:archiShareProjectId,email,permission});
+   $('archiShareEmail').value='';$('archiShareMessage').textContent='Accès partagé : '+email;
+   await archiRefreshShares();
+ }catch(e){$('archiShareMessage').textContent=e.message;}
+ finally{button.disabled=false;}
+});
 $('archiProjectsClose').addEventListener('click',()=>$('archiProjectOverlay').classList.add('hidden'));
 $('archiProjectNew').addEventListener('click',async()=>{const name=prompt('Nom du nouveau projet :','Mon synoptique réseau');if(!name?.trim())return;try{if(archiCloudReady)await archiSaveCloud();archiCloudReady=false;project={version:3,name:name.trim().slice(0,200),logo:null,nodes:[],links:[],created:new Date().toISOString(),mode:'logic'};await archiCreateProject();$('archiProjectOverlay').classList.add('hidden');}catch(e){$('archiProjectMessage').textContent=e.message;}});
 $('archiImportLegacy').addEventListener('click',async()=>{if(!archiLocalBackup){$('archiProjectMessage').textContent='Aucun ancien projet local trouvé dans ce navigateur.';return;}if(!confirm('Créer une copie de votre ancien projet local sur Supabase ?'))return;try{if(archiCloudReady)await archiSaveCloud();archiCloudReady=false;project={...archiLocalBackup,name:(archiLocalBackup.name||'Ancien projet')+' (import)',version:3};await archiCreateProject();$('archiProjectOverlay').classList.add('hidden');}catch(e){$('archiProjectMessage').textContent=e.message;}});
