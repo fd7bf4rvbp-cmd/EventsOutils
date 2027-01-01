@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111318"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ArchiEvents">
+<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
 <title>ArchiEvents — Éditeur de synoptiques réseau</title>
 <style>
 :root{--ink:#172334;--muted:#7b8998;--line:#e4e9ef;--panel:#fff;--bg:#f4f6f9;--orange:#ff7900;--orange-light:#fff2e5;--green:#14ac78;--red:#e55353;--amber:#e6a23c;--nav:#111318;--blue:#4168c9;--shadow:0 10px 34px rgba(37,54,76,.08)}
@@ -149,14 +153,15 @@ body:not(.archi-ready) .topbar,body:not(.archi-ready) .workspace{visibility:hidd
 <symbol id="i-phone" viewBox="0 0 48 48"><rect x="10" y="7" width="28" height="34" rx="5" fill="currentColor"/><rect x="14" y="12" width="20" height="18" rx="2" fill="white"/><circle cx="24" cy="35" r="2" fill="white"/></symbol>
 </defs></svg>
 <header class="topbar">
- <div class="brand"><div class="brand-tile">orange</div><div><span class="brand-small">Éditeur de topologies · réseau</span><div class="brand-name">Archi<em>Events</em></div></div></div>
+ <div class="brand"><div class="brand-tile">orange</div><div><span class="brand-small">Éditeur de topologies · réseau</span><div class="brand-name">Archi<em>Events</em></div></div></div><button type="button" class="mobile-library-btn" id="mobileLibraryBtn" aria-label="Ouvrir ou fermer la bibliothèque">☰ Matériels</button>
  <nav class="top-tabs"><button class="top-tab active" data-view="schema">Schéma</button><button class="top-tab" data-view="inventory">Inventaire</button><button class="top-tab" data-view="networks">Réseaux & VLAN</button></nav>
- <div class="top-spacer"></div><input id="projectName" class="project-title" title="Nom du synoptique" aria-label="Nom du synoptique" placeholder="Nom du projet">
+ <div class="top-spacer"></div><div class="header-commands"><input id="projectName" class="project-title" title="Nom du synoptique" aria-label="Nom du synoptique" placeholder="Nom du projet">
  <button class="header-action" id="btnImport" title="Importer un schéma JSON"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>Importer</span></button>
- <button class="header-action" id="btnExport" title="Exporter le projet au format JSON"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></svg><span>Exporter</span></button>
- <button class="header-action" id="archiProjectsButton" title="Mes projets et les projets partagés avec moi">☁ Projets</button><button class="header-action hidden" id="archiShareButton" title="Partager ce projet avec un éditeur">Partager</button><button class="header-action hidden" id="archiAdminButton">Administration</button><button class="header-action" id="archiSignoutButton" title="Déconnexion">Déconnexion</button><button class="header-action primary" id="btnNew">+ <span>Nouveau</span></button>
+ <button class="header-action" id="btnExport" aria-haspopup="menu" aria-expanded="false" title="Choisir le format d’export : JSON, PDF, SVG, Draw.io, Visio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></svg><span>Exporter</span></button>
+ <button class="header-action" id="archiProjectsButton" title="Mes projets et les projets partagés avec moi">☁ Projets</button><button class="header-action hidden" id="archiShareButton" title="Partager ce projet avec un éditeur">Partager</button><button class="header-action hidden" id="archiAdminButton">Administration</button><button class="header-action" id="archiSignoutButton" title="Déconnexion">Déconnexion</button><button class="header-action primary" id="btnNew">+ <span>Nouveau</span></button></div>
 </header>
 <div class="workspace">
+ <button class="mobile-backdrop hidden" id="mobileBackdrop" type="button" aria-label="Fermer la bibliothèque"></button>
  <aside class="sidebar" id="sidebar"><div class="sidebar-head"><div class="mini-kicker">Catalogue matériel</div><h2>Bibliothèque <span class="count" id="libraryCount">—</span></h2><p class="sidebar-desc muted">Ajoutez des équipements, puis reliez leurs ports dans le schéma.</p></div>
  <div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="librarySearch" placeholder="Modèle, référence, catégorie..." aria-label="Rechercher un modèle"></div>
  <div class="brand-filters" id="brandFilters"><button data-brand="all" class="on">Tous</button><button data-brand="orange">Orange</button><button data-brand="meraki">Meraki</button><button data-brand="autre">Autres</button></div>
@@ -168,14 +173,21 @@ body:not(.archi-ready) .topbar,body:not(.archi-ready) .workspace{visibility:hidd
     <button class="tool-btn" id="btnConnect" title="Créer une connexion entre deux équipements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 5h6a5 5 0 0 1 5 5v6M5 8v11h11"/></svg>Liaison</button>
     <button class="tool-btn" id="btnAutoLayout" title="Réorganiser automatiquement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="7" height="7" rx="1"/><rect x="15" y="3" width="7" height="7" rx="1"/><rect x="8" y="15" width="8" height="7" rx="1"/><path d="M5.5 10v3h6.5v2m6.5-5v3H12"/></svg>Organiser</button>
     <button class="tool-btn" id="btnLogo" title="Importer ou remplacer le logo de l'évènement pour l'export PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5h16v14z"/><circle cx="9" cy="10" r="2"/><path d="m6 16 4-4 3 3 3-4 2 5"/></svg>Logo</button>
-    <button class="tool-btn" id="btnPdf" title="Exporter le projet en PDF multipage : synoptique, inventaire et connexions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v6h6M9 14h7M9 17h7"/></svg>PDF</button>
-    <button class="tool-btn" id="btnSvg" title="Télécharger le synoptique au format SVG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4zM4 15l4-4 4 4 3-3 5 5M16 7h.1"/></svg>SVG</button><div class="tool-spacer"></div><span class="status-text" id="saveStatus">Sauvegardé localement</span><button class="inspector-toggle" id="toggleInspector" title="Afficher ou masquer la fiche équipement">☷ Détails</button>
+<div class="tool-spacer"></div><span class="status-text" id="saveStatus">Sauvegardé localement</span><button class="inspector-toggle" id="toggleInspector" title="Afficher ou masquer la fiche équipement">☷ Détails</button>
    </div>
    <div class="canvas-viewport" id="viewport"><div class="quickstats" id="quickstats"></div><div class="cable-legend" id="cableLegend" aria-label="Légende des types de liaisons"></div><div class="connect-banner hidden" id="connectBanner"><span id="connectText">Cliquez sur le premier équipement…</span><button id="cancelConnect">Annuler</button></div><div class="selection-guide hidden" id="selectionGuide" role="status" aria-live="polite"><span class="pulse"></span><span id="selectionGuideText"></span></div><div id="cableDragInstruction" class="cable-drag-instruction hidden" role="status" aria-live="polite">Glissez vers un autre équipement…</div><div class="world" id="world"><svg class="wires" id="wires" viewBox="0 0 4400 3000"></svg><div class="nodes-layer" id="nodesLayer"></div></div><div class="canvas-tip"><span><span class="keycap">Glisser</span> déplacer</span><span><span class="keycap">＋</span> relier</span><span><span class="keycap">Câble</span> glisser pour recâbler</span><span><span class="keycap">◇</span> ajuster le tracé</span><span><span class="keycap">Molette</span> zoom</span><span><span class="keycap">Échap</span> annuler</span><span><span class="keycap">Clic droit</span> actions</span></div><div class="zoom-tools"><button id="zoomOut" title="Dézoomer">−</button><span class="zoom-display" id="zoomPct">100 %</span><button id="zoomIn" title="Zoomer">+</button><button id="zoomFit" title="Centrer le schéma" style="font-size:15px">⌗</button></div></div>
   </div>
   <aside class="inspector" id="inspector"><div class="inspector-header"><div><div class="mini-kicker">PROPRIÉTÉS</div><h2 id="inspectorTitle">Détails</h2></div><button class="inspector-close" id="inspectorClose" title="Fermer">×</button></div><div class="inspector-body" id="inspectorBody"></div></aside>
   <div class="overview hidden" id="overview"></div>
  </section>
+</div>
+<div class="export-menu hidden" id="exportMenu" role="menu" aria-label="Formats d’export">
+<div class="export-menu-title">Exporter le synoptique</div>
+<button type="button" role="menuitem" data-export-format="json"><strong>JSON</strong><small>Projet ArchiEvents réimportable</small></button>
+<button type="button" role="menuitem" data-export-format="pdf"><strong>PDF</strong><small>Dossier A3 : schéma, équipements et connexions</small></button>
+<button type="button" role="menuitem" data-export-format="svg"><strong>SVG</strong><small>Illustration vectorielle</small></button>
+<button type="button" role="menuitem" data-export-format="drawio"><strong>Draw.io (.drawio)</strong><small>Équipements et liaisons modifiables</small></button>
+<button type="button" role="menuitem" data-export-format="visio"><strong>Microsoft Visio (.vdx)</strong><small>Dessin XML de bureau, formes modifiables</small></button>
 </div>
 <div class="hover-tooltip hidden" id="hoverTooltip"></div>
 <div class="context-menu hidden" id="contextMenu" role="menu" aria-label="Actions sur le synoptique" tabindex="-1"></div>
@@ -1131,7 +1143,7 @@ function archiLock(){
  $('archiAdminButton').classList.add('hidden');$('archiShareButton').classList.add('hidden');
  renderLibrary();render();
 }
-function archiShowLogin(){archiLock();archiGateContent(`<form id="archiLoginForm"><label for="archiEmail">Adresse e-mail</label><input id="archiEmail" type="email" required autocomplete="username"><label for="archiPassword">Mot de passe</label><input id="archiPassword" type="password" required autocomplete="current-password"><button type="submit" style="width:100%">Se connecter</button></form><p><small>Accès exclusivement sur invitation d'un administrateur.</small></p>`);}
+function archiShowLogin(){archiLock();archiGateContent(`<form id="archiLoginForm"><label for="archiEmail">Adresse e-mail</label><input id="archiEmail" type="email" required autocomplete="username"><label for="archiPassword">Mot de passe</label><input id="archiPassword" type="password" required autocomplete="current-password"><button type="submit" style="width:100%">Se connecter</button></form><button type="button" id="archiForgotPassword" class="archi-text-button">Mot de passe oublié ?</button><p><small>Accès exclusivement sur invitation d'un administrateur.</small></p>`);}
 async function archiCheckLogin(){
  if(!archiClient)return;
  const {data:sessionData,error:sessionError}=await archiClient.auth.getSession();
@@ -1302,8 +1314,18 @@ async function archiStart(){
  archiClient.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){archiRecoveryMode=true;archiGateContent('<label for="archiNewPassword">Nouveau mot de passe (12 caractères minimum)</label><input id="archiNewPassword" type="password" autocomplete="new-password" minlength="12"><button id="archiUpdatePassword">Enregistrer le mot de passe</button>','Réinitialisation du mot de passe');} if(event==='SIGNED_OUT')archiShowLogin();});
  try{await archiCheckLogin();}catch(e){archiShowLogin();archiMsg(e.message||'Connexion impossible');}
 }
-$('archiGateBody').addEventListener('submit',async e=>{if(e.target.id!=='archiLoginForm')return;e.preventDefault();try{archiMsg('Vérification en cours…',false);const {error}=await archiClient.auth.signInWithPassword({email:$('archiEmail').value.trim(),password:$('archiPassword').value});if(error)throw error;await archiCheckLogin();}catch(err){archiMsg(err.message);}});
+$('archiGateBody').addEventListener('submit',async e=>{if(e.target.id==='archiResetForm'){
+    e.preventDefault();const email=$('archiResetEmail').value.trim().toLowerCase();
+    const button=e.target.querySelector('button[type="submit"]');button.disabled=true;
+    try{const {error}=await archiClient.auth.resetPasswordForEmail(email,{redirectTo:ARCHI_URL});if(error)throw error;
+      archiMsg('Si cette adresse possède un compte, un e-mail de réinitialisation vient d’être demandé. Vérifiez également vos courriers indésirables.',false);
+    }catch(err){archiMsg('Envoi impossible : '+err.message);}finally{button.disabled=false;}
+    return;
+ }
+ if(e.target.id!=='archiLoginForm')return;e.preventDefault();try{archiMsg('Vérification en cours…',false);const {error}=await archiClient.auth.signInWithPassword({email:$('archiEmail').value.trim(),password:$('archiPassword').value});if(error)throw error;await archiCheckLogin();}catch(err){archiMsg(err.message);}});
 $('archiGateBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{
+ if(b.id==='archiForgotPassword'){const suggested=$('archiEmail')?.value?.trim()||'';archiGateContent('<form id="archiResetForm"><label for="archiResetEmail">Adresse e-mail du compte</label><input id="archiResetEmail" type="email" required autocomplete="email"><button type="submit">Recevoir le lien de réinitialisation</button></form><button class="archi-text-button" type="button" id="archiBackLogin">Retour à la connexion</button>','Recevez par e-mail un lien sécurisé pour choisir un nouveau mot de passe.');$('archiResetEmail').value=suggested;return;}
+ if(b.id==='archiBackLogin'){archiShowLogin();return;}
  if(b.id==='archiVerify'){const code=$('archiCode').value.trim();if(!/^\d{6}$/.test(code))throw Error('Code à 6 chiffres requis');const {data:ch,error:ce}=await archiClient.auth.mfa.challenge({factorId:archiCurrentFactor});if(ce)throw ce;const {error:ve}=await archiClient.auth.mfa.verify({factorId:archiCurrentFactor,challengeId:ch.id,code});if(ve)throw ve;await archiCheckLogin();}
  if(b.id==='archiChangeAccount'){await archiClient.auth.signOut();archiShowLogin();}
  if(b.id==='archiUpdatePassword'){const password=$('archiNewPassword').value;if(password.length<12)throw Error('12 caractères minimum');const {error}=await archiClient.auth.updateUser({password});if(error)throw error;archiRecoveryMode=false;archiInviteMode=false;await archiCheckLogin();}
