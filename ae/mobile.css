@@ -1,6 +1,13 @@
 
 /* ArchiEvents: responsive shell + independent export menu */
-.header-commands{display:flex;align-items:center;gap:8px;min-width:0}
+.header-commands{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto}
+@media(min-width:801px){
+  .header-commands{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex-shrink:1}
+  .header-commands>*{flex-shrink:0}
+  .header-commands::-webkit-scrollbar{display:none}
+}
+@media(min-width:801px) and (max-width:1290px){.header-commands .project-title{display:none}}
+
 .mobile-library-btn,.mobile-actions-btn{display:none!important}.mobile-library-btn{background:#2c3037;color:#fff;border:1px solid #494b51;border-radius:10px;padding:8px 12px;font-weight:700}
 .export-menu{position:fixed;z-index:90;top:66px;right:10px;width:min(346px,calc(100vw - 22px));border-radius:16px;border:1px solid #e0e5ec;background:#fff;box-shadow:0 18px 55px #142b4850;padding:7px;max-height:min(65vh,520px);overflow-y:auto;color:#1c2a3d}
 .export-menu.hidden{display:none!important}
