@@ -1,7 +1,7 @@
 
 /* ArchiEvents: responsive shell + independent export menu */
 .header-commands{display:flex;align-items:center;gap:8px;min-width:0}
-.mobile-library-btn{display:none;background:#2c3037;color:#fff;border:1px solid #494b51;border-radius:10px;padding:8px 12px;font-weight:700}
+.mobile-library-btn,.mobile-actions-btn{display:none!important}.mobile-library-btn{background:#2c3037;color:#fff;border:1px solid #494b51;border-radius:10px;padding:8px 12px;font-weight:700}
 .export-menu{position:fixed;z-index:90;top:66px;right:10px;width:min(346px,calc(100vw - 22px));border-radius:16px;border:1px solid #e0e5ec;background:#fff;box-shadow:0 18px 55px #142b4850;padding:7px;max-height:min(65vh,520px);overflow-y:auto;color:#1c2a3d}
 .export-menu.hidden{display:none!important}
 .export-menu-title{padding:10px 12px 9px;color:#8a95a5;font-size:10px;letter-spacing:1.1px;text-transform:uppercase;font-weight:850}
@@ -31,6 +31,7 @@
   .sidebar.mobile-open{transform:translateX(0)}
   .mobile-backdrop:not(.hidden){display:block;position:absolute;inset:0;z-index:19;border:0;border-radius:0;background:#11202c88;touch-action:manipulation}
   .main,.workarea{min-height:0;height:100%;overflow:hidden}
+  .mobile-actions-btn{display:inline-flex!important;background:#fff2e6;border-color:#ffc78d;color:#b25108}
   .toolbar{height:51px;flex-shrink:0;padding:0 9px;overflow-x:auto;overflow-y:hidden;gap:7px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .tool-btn{height:38px;flex:0 0 auto;padding:0 9px}
   .mode-switch{flex:none}.tool-sep{flex:none}.tool-spacer{flex:0 0 2px}
