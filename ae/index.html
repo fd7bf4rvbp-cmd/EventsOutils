@@ -138,6 +138,7 @@ body:not(.archi-ready) .topbar,body:not(.archi-ready) .workspace{visibility:hidd
 .archi-auth-card table{width:100%;border-collapse:collapse}.archi-auth-card td,.archi-auth-card th{padding:10px;text-align:left;border-bottom:1px solid #e8edf2;font-size:12px}.archi-auth-card .cloud-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e8edf2}.archi-auth-card .cloud-row button{margin:0}.archi-auth-card small{display:block;color:#788696;margin-top:6px}.archi-auth-card .error{color:#bc3232;font-weight:650;margin-top:10px}.archi-auth-card .success{color:#16845d;font-weight:650;margin-top:10px}
 .archi-auth-card .qr{width:200px;height:200px;display:block;margin:16px auto;border:1px solid #e5e9f0;padding:7px}.archi-modal-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.archi-modal-head button{margin:0}
 </style>
+<link rel="stylesheet" href="./mobile.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="width:0;height:0;position:absolute;overflow:hidden" aria-hidden="true"><defs>
@@ -199,6 +200,7 @@ body:not(.archi-ready) .topbar,body:not(.archi-ready) .workspace{visibility:hidd
 <div class="archi-overlay hidden" id="archiProjectOverlay" role="dialog" aria-modal="true"><div class="archi-auth-card wide"><div class="archi-modal-head"><div><div class="mini-kicker">ARCHIEVENTS · SUPABASE</div><h1>Mes projets réseau</h1><p>Espace personnel privé : seuls vos projets et ceux explicitement partagés avec vous sont visibles.</p></div><button id="archiProjectsClose" class="secondary">Fermer</button></div><div id="archiProjectList"></div><div class="inline-actions"><button id="archiProjectNew">+ Nouveau projet</button><button class="secondary" id="archiImportLegacy">Importer l'ancien projet local</button></div><div id="archiProjectMessage" role="status"></div></div></div>
 <div class="archi-overlay hidden" id="archiShareOverlay" role="dialog" aria-modal="true"><div class="archi-auth-card wide"><div class="archi-modal-head"><div><div class="mini-kicker">PARTAGE PRIVÉ</div><h1>Partager un synoptique</h1><p id="archiShareSubtitle">Seul le propriétaire peut inviter des éditeurs actifs. Aucun projet n'est public.</p></div><button id="archiShareClose" class="secondary">Fermer</button></div><div class="two-fields"><label><span>Adresse e-mail d'un éditeur ArchiEvents</span><input id="archiShareEmail" type="email" placeholder="prenom.nom@entreprise.fr" autocomplete="off"></label><label><span>Autorisation</span><select id="archiSharePermission"><option value="view">Lecture seule</option><option value="edit" selected>Modification</option></select></label></div><button id="archiShareGrant">Partager ce projet</button><h2 style="margin:22px 0 10px">Personnes autorisées</h2><div id="archiShareList"></div><p id="archiShareMessage" role="status"></p></div></div>
 <div class="archi-overlay hidden" id="archiAdminOverlay" role="dialog" aria-modal="true"><div class="archi-auth-card wide"><div class="archi-modal-head"><div><div class="mini-kicker">GESTION DES ACCÈS</div><h1>Administrateur</h1><p>Invitez des éditeurs et gérez leurs liens de réinitialisation de mot de passe.</p></div><button id="archiAdminClose" class="secondary">Fermer</button></div><div class="two-fields"><label><span>Adresse e-mail</span><input id="archiInviteEmail" type="email" placeholder="prenom.nom@entreprise.fr" autocomplete="off"></label><label><span>Nom affiché</span><input id="archiInviteName" type="text" placeholder="Prénom Nom"></label></div><button id="archiInviteButton">Inviter un éditeur</button><h2 style="margin:20px 0 8px">Profils ArchiEvents</h2><div id="archiProfileList"></div><p id="archiAdminMessage" role="status"></p></div></div>
+<script src="./formats.js"></script>
 <script>
 'use strict';
 (() => {
@@ -500,7 +502,7 @@ function renderStats(){const total=project.nodes.length,links=project.links.leng
 function setView(v){view=v;document.querySelectorAll('.top-tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('workarea');document.querySelector('.workarea').classList.toggle('hidden',view!=='schema');$('overview').classList.toggle('hidden',view==='schema');$('inspector').classList.toggle('hidden',view!=='schema'||!showInspector);$('sidebar').classList.toggle('hidden',view!=='schema');if(view!=='schema')renderOverview();else{render();requestAnimationFrame(transform);}}
 function render(){ $('projectName').value=project.name||'';document.body.classList.toggle('archi-readonly',archiCloudReady&&archiCloudPermission==='view');const logoBtn=$('btnLogo');if(logoBtn){logoBtn.classList.toggle('active',!!project.logo);logoBtn.title=project.logo?"Remplacer le logo de l'évènement utilisé dans le PDF":"Importer le logo de l'évènement pour le PDF";logoBtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5h16v14z"/><circle cx="9" cy="10" r="2"/><path d="m6 16 4-4 3 3 3-4 2 5"/></svg>${project.logo?'Logo ✓':'Logo'}`;}document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$('btnConnect').classList.toggle('active',linkMode);$('viewport').classList.toggle('connecting',linkMode);$('connectBanner').classList.toggle('hidden',!linkMode);$('connectText').textContent=linkStartId?`Source sélectionnée : ${node(linkStartId)?.name||''}. Cliquez sur le second équipement.`:'Sélectionnez le premier équipement, puis le second.';
  if(view==='schema'){renderNodes();renderLinks();renderStats();renderInspector();transform();}else renderOverview();}
-function selectItem(s){selection=s;linkStartId=null;linkMode=false;hideTip();closeContextMenu();render();}
+function selectItem(s){selection=s;linkStartId=null;linkMode=false;hideTip();closeContextMenu();if(archiMobileMode()&&s)showInspector=true;render();}
 function hideTip(){$('hoverTooltip').classList.add('hidden');hoverNodeId=null;}
 function hoverTip(n,e){if(dragging||cableDrag||linkMode)return;hoverNodeId=n.id;const used=n.ports.filter(p=>portLinks(n.id,p).length);const lines=used.slice(0,9).map(p=>{const links=portLinks(n.id,p);const peer=links.map(l=>{const o=otherEnd(l,n.id);return `<b>${esc(o.peer?.name||'Inconnu')}</b> · ${esc(o.port)}${l.vlan?` · VLAN ${esc(l.vlan)}`:''}`;}).join('<hr>');return `<tr><td>${esc(p)}</td><td>${peer}</td></tr>`;}).join('');const tip=$('hoverTooltip');tip.innerHTML=`<h4>${esc(n.name)}</h4><div class="subtitle">${esc(manufacturer(n.brand))} · ${esc(n.model)}${n.ip?' · '+esc(n.ip):''}</div><table class="tooltip-table">${lines||'<tr><td colspan="2" class="free">Aucun port connecté</td></tr>'}</table><div class="tooltip-footer">${used.length} port(s) connecté(s) / ${n.ports.length} défini(s)${used.length>9?' · autres dans Détails':''}</div>`;tip.classList.remove('hidden');positionTip(e);}
 function positionTip(e){const t=$('hoverTooltip');if(t.classList.contains('hidden'))return;const w=305,h=t.offsetHeight;let x=e.clientX+18,y=e.clientY+18;if(x+w>innerWidth-15)x=e.clientX-w-18;if(y+h>innerHeight-12)y=e.clientY-h-16;t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,y)+'px';}
@@ -704,7 +706,7 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',(
 $('librarySearch').addEventListener('input',renderLibrary);$('brandFilters').addEventListener('click',e=>{const b=e.target.closest('button[data-brand]');if(!b)return;brandFilter=b.dataset.brand;document.querySelectorAll('#brandFilters button').forEach(x=>x.classList.toggle('on',x===b));renderLibrary();});
 $('libraryList').addEventListener('click',e=>{const b=e.target.closest('.lib-item');if(!b)return;const m=allModels.find(m=>m.brand===b.dataset.brand&&m.model===b.dataset.model);if(m)addEquipment(m);});
 $('btnConnect').addEventListener('click',()=>setConnect(!linkMode));$('cancelConnect').addEventListener('click',()=>setConnect(false));$('btnAutoLayout').addEventListener('click',autoLayout);
-$('btnNew').addEventListener('click',openNewModal);$('btnCustomModel').addEventListener('click',openCustomModelModal);$('btnImport').addEventListener('click',()=>$('fileInput').click());$('btnExport').addEventListener('click',exportJSON);$('btnSvg').addEventListener('click',exportSVG);$('btnLogo').addEventListener('click',()=>$('projectLogoInput').click());
+$('btnNew').addEventListener('click',openNewModal);$('btnCustomModel').addEventListener('click',openCustomModelModal);$('btnImport').addEventListener('click',()=>$('fileInput').click());$('btnExport').addEventListener('click',e=>{e.stopPropagation();toggleExportMenu();});$('btnLogo').addEventListener('click',()=>$('projectLogoInput').click());
 $('fileInput').addEventListener('change',e=>{importProject(e.target.files[0]);e.target.value='';});
 $('equipmentPhotoInput').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(file)importEquipmentImage(file);});
 $('projectLogoInput').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(file)importProjectLogo(file);});
@@ -1097,7 +1099,7 @@ function pdfTextPages(pdf,photos){const notes=project.nodes.filter(n=>String(n.n
  if(!notes.length)return;const perPage=9;for(let ix=0;ix<notes.length;ix+=perPage){const p=pdf.page();pdfHeader(p,'Notes du projet',photos.get('__projectLogo'));p.text('Informations complémentaires par équipement et liaison',39,222,15,{bold:true});const list=notes.slice(ix,ix+perPage);let y=255;for(const entry of list){p.rect(38,y,PDF_W-76,58,{fill:'#f8fafc',stroke:'#e0e7ee'});p.text(entry.label,51,y+19,11,{bold:true,maxWidth:PDF_W-102});const text=entry.notes.replace(/\s+/g,' ');p.text(text,51,y+38,10,{color:P_COLORS.muted,maxWidth:PDF_W-102});y+=60;}}}
 async function exportPDF(){
  if(!project.nodes.length){toast('Ajoutez des équipements avant l’export PDF');return;}
- const btn=$('btnPdf'),previous=btn.innerHTML;btn.disabled=true;btn.innerHTML='Préparation PDF…';
+ const btn=$('btnExport'),previous=btn.innerHTML;btn.disabled=true;btn.innerHTML='PDF…';
  try{
   const pdf=new OfflinePDF(),photos=new Map();let seq=0;
   const unique=new Map();for(const n of project.nodes){const p=equipmentPhoto(n);if(p&&validPhotoUrl(p.src))unique.set(n.id,p.src);}
@@ -1125,7 +1127,42 @@ async function exportPDF(){
  }catch(e){console.error('Export PDF ArchiEvents',e);toast('Export PDF impossible : '+e.message);}
  finally{btn.disabled=false;btn.innerHTML=previous;}
 }
-$('btnPdf').addEventListener('click',exportPDF);
+
+function toggleExportMenu(force){
+ const menu=$('exportMenu'),open=(typeof force==='boolean'?force:menu.classList.contains('hidden'));
+ menu.classList.toggle('hidden',!open);$('btnExport').setAttribute('aria-expanded',String(open));
+ if(open){
+  const buttonRect=$('btnExport').getBoundingClientRect();
+  const menuW=Math.min(346,innerWidth-22);
+  const x=Math.max(11,Math.min(innerWidth-menuW-11,buttonRect.left));
+  menu.style.left=x+'px';menu.style.right='auto';
+  const height=Math.min(menu.scrollHeight,Math.round(innerHeight*.65));
+  menu.style.top=(buttonRect.bottom+height+6<innerHeight?buttonRect.bottom+6:Math.max(8,buttonRect.top-height-6))+'px';
+  menu.querySelector('[data-export-format]')?.focus();
+ }
+}
+function exportDrawio(){
+ if(!project.nodes.length){toast('Ajoutez un équipement avant l’export Draw.io');return;}
+ if(!window.ArchiFormats){toast('Module d’export indisponible : rechargez la page');return;}
+ try{fileDownload(safeFileName()+'.drawio',window.ArchiFormats.drawio(project),'application/xml;charset=utf-8');toast('Export Draw.io créé — équipements modifiables');}
+ catch(e){toast('Export Draw.io impossible : '+e.message);}
+}
+function exportVisio(){
+ if(!project.nodes.length){toast('Ajoutez un équipement avant l’export Visio');return;}
+ if(!window.ArchiFormats){toast('Module d’export indisponible : rechargez la page');return;}
+ try{fileDownload(safeFileName()+'.vdx',window.ArchiFormats.visio(project),'application/xml;charset=utf-8');toast('Export Visio VDX (version de bureau) créé');}
+ catch(e){toast('Export Visio impossible : '+e.message);}
+}
+$('exportMenu').addEventListener('click',e=>{
+ const item=e.target.closest('button[data-export-format]');if(!item)return;
+ const format=item.dataset.exportFormat;toggleExportMenu(false);
+ const actions={json:exportJSON,pdf:exportPDF,svg:exportSVG,drawio:exportDrawio,visio:exportVisio};
+ if(actions[format])actions[format]();
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#exportMenu,#btnExport'))toggleExportMenu(false);},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleExportMenu(false);});
+
+// L'export PDF est disponible dans le menu Exporter.
 
 
 // ArchiEvents Cloud : authentification TOTP + RLS, projets synchronisés et gestion des éditeurs.
@@ -1351,6 +1388,35 @@ $('archiAdminButton').addEventListener('click',()=>archiShowAdmin());
 $('archiAdminClose').addEventListener('click',()=>$('archiAdminOverlay').classList.add('hidden'));
 $('archiInviteButton').addEventListener('click',async()=>{const email=$('archiInviteEmail').value.trim();const name=$('archiInviteName').value.trim();if(!email)return;const button=$('archiInviteButton');button.disabled=true;try{const r=await archiAdminAction({action:'invite',email,name});$('archiAdminMessage').textContent=r.message||'Invitation envoyée';$('archiInviteEmail').value='';$('archiInviteName').value='';await archiShowAdmin();}catch(e){$('archiAdminMessage').textContent=e.message;}finally{button.disabled=false;}});
 $('archiSignoutButton').addEventListener('click',async()=>{archiCloudReady=false;if(archiClient)await archiClient.auth.signOut();archiShowLogin();});
+
+function archiMobileMode(){return window.matchMedia('(max-width:800px)').matches;}
+function archiMobileLibrary(open){
+ const show=!!open&&view==='schema';
+ $('sidebar').classList.toggle('mobile-open',show);
+ $('mobileBackdrop').classList.toggle('hidden',!show);
+ $('mobileLibraryBtn').setAttribute('aria-expanded',String(show));
+}
+$('mobileLibraryBtn').addEventListener('click',()=>archiMobileLibrary(!$('sidebar').classList.contains('mobile-open')));
+$('mobileBackdrop').addEventListener('click',()=>archiMobileLibrary(false));
+$('libraryList').addEventListener('click',e=>{if(archiMobileMode()&&e.target.closest('.lib-item'))archiMobileLibrary(false);});
+document.querySelectorAll('.top-tab').forEach(button=>button.addEventListener('click',()=>archiMobileLibrary(false)));
+window.addEventListener('resize',()=>{if(!archiMobileMode())archiMobileLibrary(false);});
+let archiPinch=null;
+function touchGap(a,b){return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
+$('viewport').addEventListener('touchstart',e=>{
+ if(e.touches.length!==2)return;
+ const a=e.touches[0],b=e.touches[1];archiPinch={distance:Math.max(1,touchGap(a,b)),zoom};
+ panning=null;$('viewport').classList.remove('panning');
+},{passive:true});
+$('viewport').addEventListener('touchmove',e=>{
+ if(!archiPinch||e.touches.length!==2)return;
+ e.preventDefault();
+ const a=e.touches[0],b=e.touches[1];
+ zoomAt(archiPinch.zoom*touchGap(a,b)/archiPinch.distance,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);
+},{passive:false});
+$('viewport').addEventListener('touchend',e=>{if(e.touches.length!==2)archiPinch=null;},{passive:true});
+$('viewport').addEventListener('touchcancel',()=>{archiPinch=null;},{passive:true});
+
 archiStart();
 
 // Connexion cloud et stockage sécurisé dans Supabase. L’ancien JSON reste disponible à l’import.
