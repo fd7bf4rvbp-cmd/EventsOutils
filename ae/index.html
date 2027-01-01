@@ -1100,7 +1100,7 @@ $('btnPdf').addEventListener('click',exportPDF);
 // ArchiEvents Cloud : authentification TOTP + RLS, projets synchronisés et gestion des éditeurs.
 function archiGateContent(html,intro='Compte autorisé et Authenticator nécessaires pour accéder aux synoptiques.'){$('archiGateIntro').textContent=intro;$('archiGateBody').innerHTML=html;$('archiGateMessage').textContent='';$('archiGate').classList.remove('hidden');document.body.classList.remove('archi-ready');}
 function archiMsg(message,isError=true){const el=$('archiGateMessage');el.textContent=message;el.className=isError?'error':'success';}
-function archiLock(){archiCloudReady=false;archiCloudId=null;archiProfile=null;archiSession=null;archiCloudPermission='owner';archiCloudOwnerId=null;archiShareProjectId=null;document.body.classList.remove('archi-ready','archi-readonly');$('archiProjectOverlay').classList.add('hidden');$('archiAdminOverlay').classList.add('hidden');$('archiShareOverlay').classList.add('hidden');$('archiAdminButton').classList.add('hidden');$('archiShareButton').classList.add('hidden');}
+function archiLock(){archiCloudReady=false;archiCloudId=null;archiProfile=null;archiSession=null;archiCloudPermission='owner';archiCloudOwnerId=null;archiShareProjectId=null;$('archiImportLegacy').classList.add('hidden');document.body.classList.remove('archi-ready','archi-readonly');$('archiProjectOverlay').classList.add('hidden');$('archiAdminOverlay').classList.add('hidden');$('archiShareOverlay').classList.add('hidden');$('archiAdminButton').classList.add('hidden');$('archiShareButton').classList.add('hidden');}
 function archiShowLogin(){archiLock();archiGateContent(`<form id="archiLoginForm"><label for="archiEmail">Adresse e-mail</label><input id="archiEmail" type="email" required autocomplete="username"><label for="archiPassword">Mot de passe</label><input id="archiPassword" type="password" required autocomplete="current-password"><button type="submit" style="width:100%">Se connecter</button></form><p><small>Accès exclusivement sur invitation d'un administrateur.</small></p>`);}
 async function archiCheckLogin(){
  if(!archiClient)return;
@@ -1135,6 +1135,7 @@ async function archiCheckLogin(){
  }
  archiSession=(await archiClient.auth.getSession()).data.session;
  archiProfile=profile;
+ $('archiImportLegacy').classList.toggle('hidden',profile.role!=='admin');
  $('archiAdminButton').classList.toggle('hidden',profile.role!=='admin');
  $('archiGate').classList.add('hidden');
  await archiListProjects(true);
@@ -1293,7 +1294,7 @@ $('archiShareGrant').addEventListener('click',async()=>{
 });
 $('archiProjectsClose').addEventListener('click',()=>$('archiProjectOverlay').classList.add('hidden'));
 $('archiProjectNew').addEventListener('click',async()=>{const name=prompt('Nom du nouveau projet :','Mon synoptique réseau');if(!name?.trim())return;try{if(archiCloudReady)await archiSaveCloud();archiCloudReady=false;project={version:3,name:name.trim().slice(0,200),logo:null,nodes:[],links:[],created:new Date().toISOString(),mode:'logic'};await archiCreateProject();$('archiProjectOverlay').classList.add('hidden');}catch(e){$('archiProjectMessage').textContent=e.message;}});
-$('archiImportLegacy').addEventListener('click',async()=>{if(!archiLocalBackup){$('archiProjectMessage').textContent='Aucun ancien projet local trouvé dans ce navigateur.';return;}if(!confirm('Créer une copie de votre ancien projet local sur Supabase ?'))return;try{if(archiCloudReady)await archiSaveCloud();archiCloudReady=false;project={...archiLocalBackup,name:(archiLocalBackup.name||'Ancien projet')+' (import)',version:3};await archiCreateProject();$('archiProjectOverlay').classList.add('hidden');}catch(e){$('archiProjectMessage').textContent=e.message;}});
+$('archiImportLegacy').addEventListener('click',async()=>{if(archiProfile?.role!=='admin'){toast('L’import des anciens projets locaux est réservé à l’administrateur');return;}if(!archiLocalBackup){$('archiProjectMessage').textContent='Aucun ancien projet local trouvé dans ce navigateur.';return;}if(!confirm('Créer une copie de votre ancien projet local sur Supabase ?'))return;try{if(archiCloudReady)await archiSaveCloud();archiCloudReady=false;project={...archiLocalBackup,name:(archiLocalBackup.name||'Ancien projet')+' (import)',version:3};await archiCreateProject();$('archiProjectOverlay').classList.add('hidden');}catch(e){$('archiProjectMessage').textContent=e.message;}});
 $('archiAdminButton').addEventListener('click',()=>archiShowAdmin());
 $('archiAdminClose').addEventListener('click',()=>$('archiAdminOverlay').classList.add('hidden'));
 $('archiInviteButton').addEventListener('click',async()=>{const email=$('archiInviteEmail').value.trim();const name=$('archiInviteName').value.trim();if(!email)return;const button=$('archiInviteButton');button.disabled=true;try{const r=await archiAdminAction({action:'invite',email,name});$('archiAdminMessage').textContent=r.message||'Invitation envoyée';$('archiInviteEmail').value='';$('archiInviteName').value='';await archiShowAdmin();}catch(e){$('archiAdminMessage').textContent=e.message;}finally{button.disabled=false;}});
